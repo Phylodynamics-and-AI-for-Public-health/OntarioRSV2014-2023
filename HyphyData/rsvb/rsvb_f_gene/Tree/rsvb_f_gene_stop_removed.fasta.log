@@ -1,0 +1,462 @@
+IQ-TREE multicore version 1.6.12 for Linux 64-bit built Mar 23 2020
+Developed by Bui Quang Minh, Nguyen Lam Tung, Olga Chernomor,
+Heiko Schmidt, Dominik Schrempf, Michael Woodhams.
+
+Host:    kuganya-virtual-machine (AVX2, FMA3, 31 GB RAM)
+Command: iqtree -s rsvb_f_gene_stop_removed.fasta -bb 1000
+Seed:    607064 (Using SPRNG - Scalable Parallel Random Number Generator)
+Time:    Fri May  9 16:12:55 2025
+Kernel:  AVX+FMA - 1 threads (8 CPU cores detected)
+
+HINT: Use -nt option to specify number of threads because your CPU has 8 cores!
+HINT: -nt AUTO will automatically determine the best number of threads to use.
+
+Reading alignment file rsvb_f_gene_stop_removed.fasta ... Fasta format detected
+Alignment most likely contains DNA/RNA sequences
+WARNING: 3 sites contain only gaps or ambiguous characters.
+Alignment has 154 sequences with 1725 columns, 291 distinct patterns
+270 parsimony-informative, 94 singleton sites, 1361 constant sites
+                 Gap/Ambiguity  Composition  p-value
+   1  ON_SHL_RSV00276    0.17%    passed     99.77%
+   2  ON_SHL_RSV00255    0.17%    passed     99.96%
+   3  ON_SHL_RSV00253    0.17%    passed     99.96%
+   4  ON_SHL_RSV00254    0.17%    passed     99.96%
+   5  ON_SHL_RSV00245    0.17%    passed     99.90%
+   6  ON_SHL_RSV00246    0.17%    passed     99.77%
+   7  ON_SHL_RSV00258    0.17%    passed     99.96%
+   8  ON_SHL_RSV00264    0.17%    passed     99.90%
+   9  ON_SHL_RSV00243    0.17%    passed     99.52%
+  10  ON_SHL_RSV00259    0.17%    passed     98.79%
+  11  ON_SHL_RSV00244    0.17%    passed     99.84%
+  12  ON_SHL_RSV00240    0.17%    passed     99.58%
+  13  ON_SHL_RSV00241    0.17%    passed     99.50%
+  14  ON_SHL_RSV00250    0.17%    passed     99.50%
+  15  ON_SHL_RSV00249    0.17%    passed     99.50%
+  16  ON_SHL_RSV00282    0.17%    passed     98.79%
+  17  ON_SHL_RSV00256    0.17%    passed     99.30%
+  18  ON_SHL_RSV00260    0.17%    passed     99.30%
+  19  ON_SHL_RSV00271    0.17%    passed     99.15%
+  20  ON_SHL_RSV00268    0.17%    passed     98.91%
+  21  ON_SHL_RSV00272    0.17%    passed     99.56%
+  22  ON_SHL_RSV00270    0.17%    passed     99.31%
+  23  ON_SHL_RSV00261    0.17%    passed     98.70%
+  24  ON_SHL_RSV00239    0.17%    passed     99.77%
+  25  ON_SHL_RSV00279    0.17%    passed     99.58%
+  26  ON_SHL_RSV00280    0.17%    passed     99.58%
+  27  ON_SHL_RSV00297    0.17%    passed     99.28%
+  28  ON_SHL_RSV00281    0.17%    passed     99.28%
+  29  ON_SHL_RSV00283    0.17%    passed     99.58%
+  30  ON_SHL_RSV00305    0.17%    passed     99.25%
+  31  ON_SHL_RSV00263    0.17%    passed     99.57%
+  32  ON_SHL_RSV00262    0.17%    passed     99.58%
+  33  ON_SHL_RSV00248    0.17%    passed     99.31%
+  34  ON_SHL_RSV00230    0.17%    passed     99.60%
+  35  ON_SHL_RSV00208    0.17%    passed     99.60%
+  36  ON_SHL_RSV00298    0.17%    passed     98.79%
+  37  ON_SHL_RSV00285    0.17%    passed     99.76%
+  38  ON_SHL_RSV00288    0.17%    passed     99.54%
+  39  ON_SHL_RSV00290    0.17%    passed     99.54%
+  40  ON_SHL_RSV00295    0.17%    passed     98.34%
+  41  ON_SHL_RSV00296    0.17%    passed     99.59%
+  42  ON_SHL_RSV00299    0.17%    passed     99.59%
+  43  ON_SHL_RSV00220    0.17%    passed     99.80%
+  44  ON_SHL_RSV00223    0.17%    passed     99.80%
+  45  ON_SHL_RSV00225    0.17%    passed     99.80%
+  46  ON_SHL_RSV00224    0.17%    passed     99.91%
+  47  ON_SHL_RSV00266    0.17%    passed     98.87%
+  48  ON_SHL_RSV00237    0.17%    passed     99.60%
+  49  ON_SHL_RSV00196    0.17%    passed     99.80%
+  50  ON_SHL_RSV00198    0.17%    passed     99.74%
+  51  ON_SHL_RSV00197    0.17%    passed     99.74%
+  52  ON_SHL_RSV00228    0.17%    passed     99.80%
+  53  ON_SHL_RSV00199    0.17%    passed     99.80%
+  54  ON_SHL_RSV00232    0.17%    passed     99.80%
+  55  ON_SHL_RSV00191    0.17%    passed     99.88%
+  56  ON_SHL_RSV00204    0.17%    passed     99.88%
+  57  ON_SHL_RSV00206    0.17%    passed     99.88%
+  58  ON_SHL_RSV00203    0.17%    passed     99.88%
+  59  ON_SHL_RSV00184    0.17%    passed     99.80%
+  60  ON_SHL_RSV00187    0.17%    passed     99.82%
+  61  ON_SHL_RSV00176    0.17%    passed     99.16%
+  62  ON_SHL_RSV00177    0.17%    passed     99.60%
+  63  ON_SHL_RSV00192    0.17%    passed     99.93%
+  64  ON_SHL_RSV00179    0.17%    passed     99.89%
+  65  ON_SHL_RSV00216    0.17%    passed     99.96%
+  66  ON_SHL_RSV00221    0.17%    passed     99.96%
+  67  ON_SHL_RSV00174    0.17%    passed     99.88%
+  68  ON_SHL_RSV00219    0.17%    passed     99.88%
+  69  ON_SHL_RSV00209    0.17%    passed     99.94%
+  70  ON_SHL_RSV00231    0.17%    passed     99.97%
+  71  ON_SHL_RSV00234    0.17%    passed     99.88%
+  72  ON_SHL_RSV00213    0.17%    passed     99.88%
+  73  ON_SHL_RSV00211    0.17%    passed     99.88%
+  74  ON_SHL_RSV00233    0.17%    passed     99.91%
+  75  ON_SHL_RSV00212    0.17%    passed     99.91%
+  76  ON_SHL_RSV00235    0.17%    passed     99.85%
+  77  ON_SHL_RSV00286    0.17%    passed     99.90%
+  78  ON_SHL_RSV00307    0.17%    passed     98.42%
+  79  ON_SHL_RSV00308    0.17%    passed     98.42%
+  80  ON_SHL_RSV00304    0.17%    passed     99.59%
+  81  ON_SHL_RSV00294    0.17%    passed     99.90%
+  82  ON_SHL_RSV00303    0.17%    passed     99.58%
+  83  ON_SHL_RSV00292    0.17%    passed     99.67%
+  84  ON_SHL_RSV00278    0.17%    passed     99.56%
+  85  ON_SHL_RSV00252    0.17%    passed     99.77%
+  86  ON_SHL_RSV00186    0.17%    passed     99.57%
+  87  ON_SHL_RSV00182    0.17%    passed     99.98%
+  88  ON_SHL_RSV00181    0.17%    passed     99.98%
+  89  ON_SHL_RSV00190    0.17%    passed     99.98%
+  90  ON_SHL_RSV00236    0.17%    passed     99.74%
+  91  ON_SHL_RSV00180    0.17%    passed     99.88%
+  92  ON_SHL_RSV00188    0.17%    passed     99.88%
+  93  ON_SHL_RSV00171    0.17%    passed     99.80%
+  94  ON_SHL_RSV00172    0.17%    passed     99.45%
+  95  ON_SHL_RSV00170    0.17%    passed     99.80%
+  96  ON_SHL_RSV00175    0.17%    passed     99.80%
+  97  ON_SHL_RSV00168    0.17%    passed     99.80%
+  98  ON_SHL_RSV00173    0.17%    passed     99.36%
+  99  ON_SHL_RSV00289    0.17%    passed     99.47%
+ 100  ON_SHL_RSV00309    0.17%    passed     99.69%
+ 101  ON_SHL_RSV00310    0.17%    passed     99.95%
+ 102  ON_SHL_RSV00311    0.17%    passed     99.95%
+ 103  ON_SHL_RSV00312    0.17%    passed     99.95%
+ 104  ON_SHL_RSV00313    0.17%    passed     99.84%
+ 105  ON_SHL_RSV00333    0.17%    passed     99.72%
+ 106  ON_SHL_RSV00326    0.17%    passed     99.73%
+ 107  ON_SHL_RSV00322    0.17%    passed     99.91%
+ 108  ON_SHL_RSV00329    0.17%    passed     99.86%
+ 109  ON_SHL_RSV00319    0.17%    passed     99.84%
+ 110  ON_SHL_RSV00320    0.17%    passed     99.84%
+ 111  ON_SHL_RSV00323    0.17%    passed     99.84%
+ 112  ON_SHL_RSV00327    0.17%    passed     99.73%
+ 113  ON_SHL_RSV00315    0.17%    passed     99.87%
+ 114  ON_SHL_RSV00314    0.17%    passed     99.87%
+ 115  ON_SHL_RSV00316    0.17%    passed     99.87%
+ 116  ON_SHL_RSV00338    0.17%    passed     99.87%
+ 117  ON_SHL_RSV00339    0.17%    passed     99.87%
+ 118  ON_SHL_RSV00337    0.17%    passed     99.87%
+ 119  ON_SHL_RSV00324    0.17%    passed     99.86%
+ 120  ON_SHL_RSV00325    0.17%    passed     99.86%
+ 121  ON_SHL_RSV00318    0.17%    passed     99.91%
+ 122  ON_SHL_RSV00321    0.17%    passed     99.91%
+ 123  ON_SHL_RSV00332    0.17%    passed     99.84%
+ 124  ON_SHL_RSV00328    0.17%    passed     99.88%
+ 125  ON_SHL_RSV00334    0.17%    passed     99.99%
+ 126  ON_SHL_RSV00335    0.17%    passed     99.69%
+ 127  ON_SHL_RSV00331    0.17%    passed     99.99%
+ 128  ON_SHL_RSV00336    0.17%    passed     99.78%
+ 129  ON_SHL_RSV00330    0.17%    passed     99.99%
+ 130  ON_SHL_RSV00306    0.17%    passed     99.94%
+ 131  ON_SHL_RSV00242    0.17%    passed     99.90%
+ 132  ON_SHL_RSV00194    0.17%    passed     99.74%
+ 133  ON_SHL_RSV00193    0.17%    passed     99.93%
+ 134  ON_SHL_RSV00207    0.17%    passed     89.23%
+ 135  ON_SHL_RSV00202    0.17%    passed     91.16%
+ 136  ON_SHL_RSV00217    0.17%    passed     92.29%
+ 137  ON_SHL_RSV00214    0.17%    passed     76.36%
+ 138  ON_SHL_RSV00205    0.17%    passed     89.23%
+ 139  ON_SHL_RSV00189    0.17%    passed     99.89%
+ 140  ON_SHL_RSV00160    0.17%    passed     97.63%
+ 141  ON_SHL_RSV00162    0.17%    passed     97.63%
+ 142  ON_SHL_RSV00163    0.17%    passed     97.63%
+ 143  ON_SHL_RSV00164    0.17%    passed     97.63%
+ 144  ON_SHL_RSV00165    0.17%    passed     97.63%
+ 145  ON_SHL_RSV00158    0.17%    passed     97.63%
+ 146  ON_SHL_RSV00155    0.17%    passed     97.63%
+ 147  ON_SHL_RSV00161    0.17%    passed     99.60%
+ 148  ON_SHL_RSV00159    0.17%    passed     99.60%
+ 149  ON_SHL_RSV00218    0.17%    passed     83.91%
+ 150  ON_SHL_RSV00257    0.17%    passed     67.53%
+ 151  ON_SHL_RSV00222    0.35%    passed     49.53%
+ 152  ON_SHL_RSV00200    0.17%    passed     90.41%
+ 153  ON_SHL_RSV00201    0.17%    passed     94.92%
+ 154  ON_SHL_RSV00238    0.17%    passed     67.05%
+****  TOTAL              0.18%  0 sequences failed composition chi2 test (p-value<5%; df=3)
+NOTE: ON_SHL_RSV00253 is identical to ON_SHL_RSV00255 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00242 is identical to ON_SHL_RSV00245 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00252 is identical to ON_SHL_RSV00246 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00250 is identical to ON_SHL_RSV00241 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00260 is identical to ON_SHL_RSV00256 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00280 is identical to ON_SHL_RSV00279 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00290 is identical to ON_SHL_RSV00288 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00299 is identical to ON_SHL_RSV00296 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00223 is identical to ON_SHL_RSV00220 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00228 is identical to ON_SHL_RSV00196 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00197 is identical to ON_SHL_RSV00198 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00206 is identical to ON_SHL_RSV00204 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00213 is identical to ON_SHL_RSV00234 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00212 is identical to ON_SHL_RSV00233 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00308 is identical to ON_SHL_RSV00307 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00181 is identical to ON_SHL_RSV00182 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00175 is identical to ON_SHL_RSV00170 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00311 is identical to ON_SHL_RSV00310 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00327 is identical to ON_SHL_RSV00326 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00320 is identical to ON_SHL_RSV00319 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00314 is identical to ON_SHL_RSV00315 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00339 is identical to ON_SHL_RSV00338 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00325 is identical to ON_SHL_RSV00324 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00321 is identical to ON_SHL_RSV00318 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00330 is identical to ON_SHL_RSV00331 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00162 is identical to ON_SHL_RSV00160 but kept for subsequent analysis
+NOTE: ON_SHL_RSV00159 is identical to ON_SHL_RSV00161 but kept for subsequent analysis
+NOTE: 20 identical sequences (see below) will be ignored for subsequent analysis
+NOTE: ON_SHL_RSV00254 (identical to ON_SHL_RSV00255) is ignored but added at the end
+NOTE: ON_SHL_RSV00258 (identical to ON_SHL_RSV00255) is ignored but added at the end
+NOTE: ON_SHL_RSV00249 (identical to ON_SHL_RSV00241) is ignored but added at the end
+NOTE: ON_SHL_RSV00304 (identical to ON_SHL_RSV00296) is ignored but added at the end
+NOTE: ON_SHL_RSV00225 (identical to ON_SHL_RSV00220) is ignored but added at the end
+NOTE: ON_SHL_RSV00199 (identical to ON_SHL_RSV00196) is ignored but added at the end
+NOTE: ON_SHL_RSV00232 (identical to ON_SHL_RSV00196) is ignored but added at the end
+NOTE: ON_SHL_RSV00203 (identical to ON_SHL_RSV00204) is ignored but added at the end
+NOTE: ON_SHL_RSV00174 (identical to ON_SHL_RSV00204) is ignored but added at the end
+NOTE: ON_SHL_RSV00180 (identical to ON_SHL_RSV00204) is ignored but added at the end
+NOTE: ON_SHL_RSV00188 (identical to ON_SHL_RSV00204) is ignored but added at the end
+NOTE: ON_SHL_RSV00211 (identical to ON_SHL_RSV00234) is ignored but added at the end
+NOTE: ON_SHL_RSV00312 (identical to ON_SHL_RSV00310) is ignored but added at the end
+NOTE: ON_SHL_RSV00323 (identical to ON_SHL_RSV00319) is ignored but added at the end
+NOTE: ON_SHL_RSV00316 (identical to ON_SHL_RSV00315) is ignored but added at the end
+NOTE: ON_SHL_RSV00163 (identical to ON_SHL_RSV00160) is ignored but added at the end
+NOTE: ON_SHL_RSV00164 (identical to ON_SHL_RSV00160) is ignored but added at the end
+NOTE: ON_SHL_RSV00165 (identical to ON_SHL_RSV00160) is ignored but added at the end
+NOTE: ON_SHL_RSV00158 (identical to ON_SHL_RSV00160) is ignored but added at the end
+NOTE: ON_SHL_RSV00155 (identical to ON_SHL_RSV00160) is ignored but added at the end
+
+For your convenience alignment with unique sequences printed to rsvb_f_gene_stop_removed.fasta.uniqueseq.phy
+
+
+Create initial parsimony tree by phylogenetic likelihood library (PLL)... 0.009 seconds
+NOTE: ModelFinder requires 13 MB RAM!
+ModelFinder will test 286 DNA models (sample size: 1725) ...
+ No. Model         -LnL         df  AIC          AICc         BIC
+  1  JC            6715.310     265 13960.620    14057.248    15405.660
+  2  JC+I          6564.650     266 13661.299    13758.723    15111.792
+  3  JC+G4         6561.364     266 13654.728    13752.151    15105.221
+  4  JC+I+G4       6559.090     267 13652.180    13750.403    15108.126
+  5  JC+R2         6559.892     267 13653.784    13752.008    15109.730
+  6  JC+R3         6559.910     269 13657.821    13757.656    15124.673
+ 14  F81+F         6616.641     268 13769.282    13868.310    15230.682
+ 15  F81+F+I       6468.975     269 13475.950    13575.785    14942.802
+ 16  F81+F+G4      6466.078     269 13470.155    13569.990    14937.008
+ 17  F81+F+I+G4    6464.282     270 13468.563    13569.210    14940.869
+ 18  F81+F+R2      6465.560     270 13471.120    13571.766    14943.425
+ 19  F81+F+R3      6465.543     272 13475.085    13577.366    14958.297
+ 27  K2P           6460.761     266 13453.522    13550.946    14904.016
+ 28  K2P+I         6306.381     267 13146.761    13244.985    14602.708
+ 29  K2P+G4        6303.103     267 13140.206    13238.430    14596.153
+ 30  K2P+I+G4      6300.574     268 13137.149    13236.176    14598.548
+ 31  K2P+R2        6301.336     268 13138.673    13237.700    14600.072
+ 32  K2P+R3        6301.304     270 13142.608    13243.255    14614.913
+ 40  HKY+F         6337.462     269 13212.925    13312.760    14679.777
+ 41  HKY+F+I       6180.301     270 12900.603    13001.249    14372.908
+ 42  HKY+F+G4      6177.778     270 12895.555    12996.202    14367.861
+ 43  HKY+F+I+G4    6176.036     271 12894.071    12995.533    14371.829
+ 44  HKY+F+R2      6178.525     271 12899.049    13000.511    14376.807
+ 45  HKY+F+R3      6178.470     273 12902.940    13006.044    14391.604
+ 53  TNe           6454.189     267 13442.378    13540.602    14898.325
+ 54  TNe+I         6303.953     268 13143.906    13242.934    14605.306
+ 55  TNe+G4        6300.494     268 13136.988    13236.016    14598.387
+ 56  TNe+I+G4      6298.050     269 13134.099    13233.935    14600.952
+ 57  TNe+R2        6298.722     269 13135.444    13235.279    14602.297
+ 58  TNe+R3        6298.701     271 13139.402    13240.864    14617.160
+ 66  TN+F          6326.316     270 13192.632    13293.278    14664.937
+ 67  TN+F+I        6176.320     271 12894.639    12996.101    14372.398
+ 68  TN+F+G4       6173.256     271 12888.512    12989.974    14366.270
+ 69  TN+F+I+G4     6171.476     272 12886.952    12989.233    14370.164
+ 70  TN+F+R2       6173.235     272 12890.469    12992.750    14373.681
+ 71  TN+F+R3       6173.174     274 12894.348    12998.279    14388.465
+ 79  K3P           6458.631     267 13451.262    13549.486    14907.208
+ 80  K3P+I         6304.440     268 13144.880    13243.908    14606.280
+ 81  K3P+G4        6301.151     268 13138.303    13237.330    14599.702
+ 82  K3P+I+G4      6298.609     269 13135.217    13235.052    14602.069
+ 83  K3P+R2        6299.266     269 13136.533    13236.368    14603.385
+ 84  K3P+R3        6299.234     271 13140.469    13241.931    14618.227
+ 92  K3Pu+F        6336.780     270 13213.561    13314.207    14685.866
+ 93  K3Pu+F+I      6179.710     271 12901.420    13002.882    14379.178
+ 94  K3Pu+F+G4     6177.203     271 12896.407    12997.868    14374.165
+ 95  K3Pu+F+I+G4   6175.451     272 12894.901    12997.182    14378.113
+ 96  K3Pu+F+R2     6177.683     272 12899.365    13001.646    14382.577
+ 97  K3Pu+F+R3     6177.614     274 12903.228    13007.159    14397.345
+105  TPM2+F        6327.828     270 13195.656    13296.302    14667.961
+106  TPM2+F+I      6172.508     271 12887.015    12988.477    14364.773
+107  TPM2+F+G4     6169.787     271 12881.575    12983.037    14359.333
+108  TPM2+F+I+G4   6167.818     272 12879.635    12981.916    14362.847
+109  TPM2+F+R2     6169.642     272 12883.284    12985.565    14366.495
+110  TPM2+F+R3     6169.584     274 12887.169    12991.100    14381.286
+118  TPM2u+F       6327.834     270 13195.667    13296.314    14667.973
+119  TPM2u+F+I     6172.516     271 12887.032    12988.494    14364.790
+120  TPM2u+F+G4    6169.796     271 12881.593    12983.055    14359.351
+121  TPM2u+F+I+G4  6167.826     272 12879.652    12981.933    14362.863
+122  TPM2u+F+R2    6169.633     272 12883.266    12985.547    14366.477
+123  TPM2u+F+R3    6169.573     274 12887.146    12991.077    14381.263
+131  TPM3+F        6336.870     270 13213.740    13314.387    14686.046
+132  TPM3+F+I      6179.518     271 12901.037    13002.499    14378.795
+133  TPM3+F+G4     6177.077     271 12896.153    12997.615    14373.912
+134  TPM3+F+I+G4   6175.343     272 12894.686    12996.967    14377.897
+135  TPM3+F+R2     6177.511     272 12899.023    13001.304    14382.234
+136  TPM3+F+R3     6177.424     274 12902.847    13006.778    14396.964
+144  TPM3u+F       6336.881     270 13213.763    13314.409    14686.068
+145  TPM3u+F+I     6179.529     271 12901.057    13002.519    14378.815
+146  TPM3u+F+G4    6177.086     271 12896.172    12997.634    14373.930
+147  TPM3u+F+I+G4  6175.348     272 12894.697    12996.978    14377.908
+148  TPM3u+F+R2    6177.483     272 12898.965    13001.246    14382.176
+149  TPM3u+F+R3    6177.393     274 12902.786    13006.717    14396.903
+157  TIMe          6452.269     268 13440.537    13539.565    14901.936
+158  TIMe+I        6302.221     269 13142.442    13242.277    14609.294
+159  TIMe+G4       6298.750     269 13135.501    13235.336    14602.353
+160  TIMe+I+G4     6296.279     270 13132.558    13233.204    14604.863
+161  TIMe+R2       6296.923     270 13133.847    13234.493    14606.152
+162  TIMe+R3       6296.920     272 13137.841    13240.122    14621.052
+170  TIM+F         6325.842     271 13193.685    13295.146    14671.443
+171  TIM+F+I       6175.937     272 12895.873    12998.154    14379.085
+172  TIM+F+G4      6172.897     272 12889.794    12992.075    14373.005
+173  TIM+F+I+G4    6171.101     273 12888.202    12991.306    14376.867
+174  TIM+F+R2      6172.678     273 12891.355    12994.459    14380.019
+175  TIM+F+R3      6172.608     275 12895.215    12999.977    14394.786
+183  TIM2e         6435.386     268 13406.773    13505.800    14868.172
+184  TIM2e+I       6283.723     269 13105.446    13205.281    14572.298
+185  TIM2e+G4      6279.664     269 13097.328    13197.163    14564.180
+186  TIM2e+I+G4    6276.615     270 13093.230    13193.876    14565.535
+187  TIM2e+R2      6276.818     270 13093.635    13194.282    14565.940
+188  TIM2e+R3      6276.772     272 13097.545    13199.826    14580.756
+196  TIM2+F        6316.846     271 13175.692    13277.154    14653.451
+197  TIM2+F+I      6168.552     272 12881.105    12983.386    14364.316
+198  TIM2+F+G4     6165.216     272 12874.432    12976.713    14357.643
+199  TIM2+F+I+G4   6163.191     273 12872.382    12975.486    14361.046
+200  TIM2+F+R2     6164.534     273 12875.067    12978.171    14363.731
+201  TIM2+F+R3     6164.522     275 12879.044    12983.806    14378.614
+209  TIM3e         6451.201     268 13438.403    13537.430    14899.802
+210  TIM3e+I       6300.011     269 13138.022    13237.857    14604.874
+211  TIM3e+G4      6296.558     269 13131.116    13230.951    14597.969
+212  TIM3e+I+G4    6294.065     270 13128.131    13228.777    14600.436
+213  TIM3e+R2      6294.758     270 13129.516    13230.163    14601.821
+214  TIM3e+R3      6294.754     272 13133.508    13235.789    14616.719
+222  TIM3+F        6325.903     271 13193.805    13295.267    14671.563
+223  TIM3+F+I      6175.741     272 12895.483    12997.764    14378.694
+224  TIM3+F+G4     6172.800     272 12889.600    12991.881    14372.812
+225  TIM3+F+I+G4   6171.018     273 12888.035    12991.139    14376.700
+226  TIM3+F+R2     6172.637     273 12891.274    12994.378    14379.938
+227  TIM3+F+R3     6172.616     275 12895.232    12999.994    14394.802
+235  TVMe          6438.269     269 13414.538    13514.373    14881.390
+236  TVMe+I        6281.388     270 13102.776    13203.423    14575.082
+237  TVMe+G4       6277.442     270 13094.884    13195.531    14567.189
+238  TVMe+I+G4     6274.160     271 13090.319    13191.781    14568.077
+239  TVMe+R2       6274.285     271 13090.570    13192.031    14568.328
+240  TVMe+R3       6274.263     273 13094.527    13197.631    14583.191
+248  TVM+F         6327.054     272 13198.108    13300.389    14681.320
+249  TVM+F+I       6171.527     273 12889.055    12992.159    14377.719
+250  TVM+F+G4      6168.907     273 12883.813    12986.917    14372.478
+251  TVM+F+I+G4    6166.953     274 12881.905    12985.836    14376.023
+252  TVM+F+R2      6168.809     274 12885.619    12989.550    14379.736
+253  TVM+F+R3      6168.806     276 12889.612    12995.209    14394.635
+261  SYM           6431.844     270 13403.688    13504.335    14875.993
+262  SYM+I         6279.326     271 13100.652    13202.113    14578.410
+263  SYM+G4        6275.282     271 13092.565    13194.026    14570.323
+264  SYM+I+G4      6272.209     272 13088.418    13190.699    14571.629
+265  SYM+R2        6272.385     272 13088.770    13191.051    14571.981
+266  SYM+R3        6272.361     274 13092.722    13196.653    14586.839
+274  GTR+F         6316.066     273 13178.132    13281.236    14666.797
+275  GTR+F+I       6167.603     274 12883.206    12987.137    14377.323
+276  GTR+F+G4      6164.397     274 12876.794    12980.725    14370.911
+277  GTR+F+I+G4    6162.394     275 12874.788    12979.550    14374.359
+278  GTR+F+R2      6163.822     275 12877.644    12982.406    14377.214
+279  GTR+F+R3      6163.805     277 12881.609    12988.045    14392.085
+Akaike Information Criterion:           TIM2+F+I+G4
+Corrected Akaike Information Criterion: TIM2+F+I+G4
+Bayesian Information Criterion:         TIM2+F+G4
+Best-fit model: TIM2+F+G4 chosen according to BIC
+
+All model information printed to rsvb_f_gene_stop_removed.fasta.model.gz
+CPU time for ModelFinder: 10.016 seconds (0h:0m:10s)
+Wall-clock time for ModelFinder: 11.572 seconds (0h:0m:11s)
+Generating 1000 samples for ultrafast bootstrap (seed: 607064)...
+
+NOTE: 6 MB RAM (0 GB) is required!
+Estimate model parameters (epsilon = 0.100)
+1. Initial log-likelihood: -6518.103
+2. Current log-likelihood: -6165.942
+3. Current log-likelihood: -6165.215
+Optimal log-likelihood: -6165.213
+Rate parameters:  A-C: 2.62773  A-G: 15.25169  A-T: 2.62773  C-G: 1.00000  C-T: 21.64607  G-T: 1.00000
+Base frequencies:  A: 0.374  C: 0.171  G: 0.174  T: 0.281
+Gamma shape alpha: 0.205
+Parameters optimization took 3 rounds (0.249 sec)
+Computing ML distances based on estimated model parameters... 0.052 sec
+Computing BIONJ tree...
+0.014 seconds
+Log-likelihood of BIONJ tree: -6200.965
+--------------------------------------------------------------------
+|             INITIALIZING CANDIDATE TREE SET                      |
+--------------------------------------------------------------------
+Generating 98 parsimony trees... 1.312 second
+Computing log-likelihood of 98 initial trees ... 4.684 seconds
+Current best score: -6163.876
+
+Do NNI search on 20 best initial trees
+Estimate model parameters (epsilon = 0.100)
+BETTER TREE FOUND at iteration 1: -6163.495
+Estimate model parameters (epsilon = 0.100)
+BETTER TREE FOUND at iteration 5: -6162.166
+Iteration 10 / LogL: -6164.814 / Time: 0h:0m:10s
+Estimate model parameters (epsilon = 0.100)
+BETTER TREE FOUND at iteration 14: -6162.137
+Iteration 20 / LogL: -6165.438 / Time: 0h:0m:14s
+Finish initializing candidate tree set (20)
+Current best tree score: -6162.137 / CPU time: 13.899
+Number of iterations: 20
+--------------------------------------------------------------------
+|               OPTIMIZING CANDIDATE TREE SET                      |
+--------------------------------------------------------------------
+Iteration 30 / LogL: -6162.159 / Time: 0h:0m:21s (0h:1m:1s left)
+Iteration 40 / LogL: -6162.159 / Time: 0h:0m:27s (0h:0m:52s left)
+Iteration 50 / LogL: -6162.256 / Time: 0h:0m:33s (0h:0m:44s left)
+Log-likelihood cutoff on original alignment: -6195.141
+Iteration 60 / LogL: -6162.147 / Time: 0h:0m:40s (0h:0m:37s left)
+Iteration 70 / LogL: -6172.029 / Time: 0h:0m:47s (0h:0m:30s left)
+Iteration 80 / LogL: -6162.142 / Time: 0h:0m:53s (0h:0m:23s left)
+Iteration 90 / LogL: -6162.150 / Time: 0h:0m:59s (0h:0m:16s left)
+Iteration 100 / LogL: -6162.152 / Time: 0h:1m:5s (0h:0m:9s left)
+Log-likelihood cutoff on original alignment: -6195.141
+NOTE: Bootstrap correlation coefficient of split occurrence frequencies: 0.994
+Iteration 110 / LogL: -6162.248 / Time: 0h:1m:12s (0h:1m:0s left)
+TREE SEARCH COMPLETED AFTER 115 ITERATIONS / Time: 0h:1m:16s
+
+--------------------------------------------------------------------
+|                    FINALIZING TREE SEARCH                        |
+--------------------------------------------------------------------
+Performs final model parameters optimization
+Estimate model parameters (epsilon = 0.010)
+1. Initial log-likelihood: -6162.137
+Optimal log-likelihood: -6162.137
+Rate parameters:  A-C: 2.60309  A-G: 15.18816  A-T: 2.60309  C-G: 1.00000  C-T: 21.68979  G-T: 1.00000
+Base frequencies:  A: 0.374  C: 0.171  G: 0.174  T: 0.281
+Gamma shape alpha: 0.203
+Parameters optimization took 1 rounds (0.068 sec)
+BEST SCORE FOUND : -6162.137
+Creating bootstrap support values...
+Split supports printed to NEXUS file rsvb_f_gene_stop_removed.fasta.splits.nex
+Total tree length: 0.368
+
+Total number of iterations: 115
+CPU time used for tree search: 73.686 sec (0h:1m:13s)
+Wall-clock time used for tree search: 75.673 sec (0h:1m:15s)
+Total CPU time used: 74.481 sec (0h:1m:14s)
+Total wall-clock time used: 77.055 sec (0h:1m:17s)
+
+Computing bootstrap consensus tree...
+Reading input file rsvb_f_gene_stop_removed.fasta.splits.nex...
+134 taxa and 1719 splits.
+Consensus tree written to rsvb_f_gene_stop_removed.fasta.contree
+Reading input trees file rsvb_f_gene_stop_removed.fasta.contree
+Log-likelihood of consensus tree: -6162.138
+
+Analysis results written to: 
+  IQ-TREE report:                rsvb_f_gene_stop_removed.fasta.iqtree
+  Maximum-likelihood tree:       rsvb_f_gene_stop_removed.fasta.treefile
+  Likelihood distances:          rsvb_f_gene_stop_removed.fasta.mldist
+
+Ultrafast bootstrap approximation results written to:
+  Split support values:          rsvb_f_gene_stop_removed.fasta.splits.nex
+  Consensus tree:                rsvb_f_gene_stop_removed.fasta.contree
+  Screen log file:               rsvb_f_gene_stop_removed.fasta.log
+
+Date and Time: Fri May  9 16:14:24 2025

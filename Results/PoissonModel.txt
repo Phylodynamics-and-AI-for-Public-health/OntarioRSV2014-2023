@@ -1,0 +1,27 @@
+
+Call:
+glm(formula = numVar ~ Subgroup * date, family = "quasipoisson", 
+    data = filter(fproteinCounts, !(Genome %in% filteringPoisson)))
+
+Coefficients:
+                     Estimate Std. Error t value Pr(>|t|)    
+(Intercept)          31.53521   27.64205   1.141    0.255    
+SubgroupRSV-B      -198.94734   31.00840  -6.416 6.34e-10 ***
+date                 -0.01514    0.01369  -1.106    0.270    
+SubgroupRSV-B:date    0.09900    0.01536   6.445 5.38e-10 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+(Dispersion parameter for quasipoisson family taken to be 0.3983655)
+
+    Null deviance: 398.90  on 270  degrees of freedom
+Residual deviance: 110.95  on 267  degrees of freedom
+AIC: NA
+
+Number of Fisher Scoring iterations: 4
+
+                           2.5 %        97.5 %
+(Intercept)         -22.50584258   85.87102804
+SubgroupRSV-B      -259.84311005 -138.27594370
+date                 -0.04206298    0.01162666
+SubgroupRSV-B:date    0.06894427    0.12916445
