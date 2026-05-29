@@ -25,10 +25,10 @@ rsvbColourRamp <- c("#B975B7","#3193CC","#00B2E3","#49A7A2","#8DC63F")
 
 #### Looking at RSVA ####
 # Let's load in the nexus tree now
-rsva_wg_tree <- read.beast("../2026ReAnalysis/Results/Trees/RSVA-BDMMPrime.nexus")
+rsva_wg_tree <- read.beast("../Beast/RSVA-BDMMPrime.nexus")
 
 # Load metadata (CSV with columns: 'strain' and 'year')
-rsva_metadata <- read.csv("../KNData/rsva_metadata_mira.csv") |> mutate(year = as.numeric(year))
+rsva_metadata <- read.csv("../Data/rsva_metadata_mira.csv") |> mutate(year = as.numeric(year))
 
 # Filter metadata to include only samples present in the tree
 rsva_metadata_filtered <- rsva_metadata[rsva_metadata$label %in% rsva_wg_tree@phylo$tip.label, ]
@@ -51,23 +51,29 @@ rsvaWGSTree <- ggtree(rsva_wg_tree, right = T, mrsd = mrsd) %<+% rsva_metadata_f
   theme(legend.position = "bottom", legend.title.position = "top")
 
 # We also want to get the distribution going
-rsvaDistribution <- rsva_metadata_filtered |> select(year, clade) |> group_by(year, clade) |> count(name = "Genomes") |>
-	filter(year > 2010) |>
-	mutate(year = as.Date(paste0(as.character(year),"-01-01", collapse = ""))) |>
-	ggplot(aes(x = year, y = Genomes, fill = clade)) +
+
+rsvaDistribution <- rsva_metadata_filtered |> filter(year > 2010) |> select(date, clade) |>
+	mutate(Season = sapply(date, function(x){if_else(month(x) >= 9,
+			       paste(year(x),year(x) + 1, sep = "/"),
+			       paste(year(x) - 1,year(x), sep = "/")
+	)})) |>
+	mutate(Season = factor(Season, levels = c("2014/2015","2015/2016", "2016/2017", "2017/2018", "2018/2019","2019/2020",
+						  "2020/2021", "2021/2022", "2022/2023"))) |>
+	select(-date) |> group_by(Season, clade) |> count(name = "Genomes")  |>
+	ggplot(aes(x = Season, y = Genomes, fill = clade)) +
 	theme_classic() +
 	geom_col() +
   	scale_fill_manual(values = rsvaColours, "Lineages")  +
-	scale_x_datetime(breaks = breaks_pretty(15), date_labels = "%Y") +
-	scale_y_continuous(breaks = extended_breaks(5), limits = c(0,30)) +
+	scale_x_discrete(drop = F) +
+	scale_y_continuous(breaks = extended_breaks(5), limits = c(0,45)) +
 	xlab("Year")
 
 #### Looking at RSVB ####
 
 # Reading in the RSVB data now
-rsvb_wg_tree <- read.beast("../2026ReAnalysis/Results/Trees/RSVB-BDMMPrime.nexus")
+rsvb_wg_tree <- read.beast("../Beast/RSVB-BDMMPrime.nexus")
 # Load phylogenetic tree 
-rsvb_metadata <- read.csv("../KNData/rsvb_metadata_mira.csv") |> mutate(year = as.numeric(year)) |>
+rsvb_metadata <- read.csv("../Data/rsvb_metadata_mira.csv") |> mutate(year = as.numeric(year)) |>
 	rename(label = strain)
 
 # Filter metadata to include only samples present in the tree
@@ -90,16 +96,22 @@ rsvbWGSTree <- ggtree(rsvb_wg_tree, right = T, mrsd = mrsd) %<+% rsvb_metadata_f
   guides(colour = guide_legend(nrow = 1, title.vjust = 0.5, title.hjust = 0.5)) +
   theme(legend.position = "bottom", legend.title.position = "top")
 
-rsvbDistribution <- rsvb_metadata_filtered |> select(year, clade) |> group_by(year, clade) |> count(name = "Genomes") |>
-	filter(year > 2010) |>
-	mutate(year = as.Date(paste0(as.character(year),"-01-01", collapse = ""))) |>
-	ggplot(aes(x = year, y = Genomes, fill = clade)) +
+rsvbDistribution <- rsvb_metadata_filtered |> filter(year > 2010) |> select(date, clade) |>
+	mutate(Season = sapply(date, function(x){if_else(month(x) >= 9,
+			       paste(year(x),year(x) + 1, sep = "/"),
+			       paste(year(x) - 1,year(x), sep = "/")
+	)})) |>
+	mutate(Season = factor(Season, levels = c("2014/2015","2015/2016", "2016/2017", "2017/2018", "2018/2019","2019/2020",
+						  "2020/2021", "2021/2022", "2022/2023"))) |>
+	select(-date) |> group_by(Season, clade) |> count(name = "Genomes")  |>
+	ggplot(aes(x = Season, y = Genomes, fill = clade)) +
 	theme_classic() +
 	geom_col() +
   	scale_fill_manual(values = rsvbColours, "Lineages")  +
-	scale_x_datetime(breaks = breaks_pretty(15), date_labels = "%Y") +
-	scale_y_continuous(breaks = extended_breaks(5), limits = c(0,30)) +
-	xlab("Year") 
+	scale_x_discrete(drop = F) +
+	scale_y_continuous(breaks = extended_breaks(5), limits = c(0,45)) +
+	theme(axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1)) +
+	xlab("Season")
 
 topPlot <- ggarrange(rsvaWGSTree, rsvaDistribution + theme(legend.position = "none", axis.text.x = element_blank(), axis.title.x = element_blank()),
 	labels = "auto", align = "hv",common.legend =T, legend = "bottom")
@@ -112,31 +124,3 @@ ggsave("../Figures/Fig2.svg", width = 9, height = 6)
 
 ggsave("../Figures/RSVATree.svg", rsvaWGSTree , width = 9, height = 6)
 ggsave("../Figures/RSVBTree.svg", rsvbWGSTree , width = 9, height = 6)
-
-##### Now to do the ML Trees ####
-# Let's read in the RSV-A tree
-rsvaMLnwk <- read.tree("../MLTrees/RSVA.treefile") |> midpoint_root()
-
-rsvaML <- ggtree(rsvaMLnwk, right = T) %<+% rsva_metadata_filtered +
-	theme_tree() +
-	geom_rootedge(0.0005) +
-	geom_treescale(linesize = 1, offset = 2) +
-	geom_tippoint(aes(color = factor(clade))) +
-  	scale_colour_manual(values = rsvaColours, "Clades") +  
-  	guides(colour = guide_legend(nrow = 1, title.vjust = 0.5, title.hjust = 0.5)) +
-  	theme(legend.position = "bottom", legend.title.position = "top")
-
-
-rsvbMLnwk <- read.tree("../MLTrees/RSVB.treefile") |> midpoint_root()
-
-rsvbML <- ggtree(rsvbMLnwk, right = T) %<+% rsvb_metadata_filtered +
-	theme_tree() +
-	geom_rootedge(0.0005) +
-	geom_treescale(linesize = 1, offset = 2) +
-	geom_tippoint(aes(colour = factor(clade))) +
-  	scale_colour_manual(values = rsvbColours, "Clades") +  
-  	guides(colour = guide_legend(nrow = 1, title.vjust = 0.5, title.hjust = 0.5)) +
-  	theme(legend.position = "bottom", legend.title.position = "top")
-
-ggarrange(rsvaML, rsvbML, nrow = 2, labels = "auto")
-ggsave("../Figures/MLTrees.svg", width = 9, height = 6)
