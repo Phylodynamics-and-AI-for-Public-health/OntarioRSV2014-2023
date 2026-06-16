@@ -4,3 +4,6 @@ This repository contains all R scripts and metadata required to perform the phyl
 
 NOTE: The initial sequences downloaded from GISAID are not included in this repository due to the Terms of Use of GISAID. Please see the supplemental data for the list of sequences used in this study
 
+The genome sequences are submitted to Pathoplexus, and are accessible from these DOIs 
+SeqSets: RSV-A (https://doi.org/10.62599/PP_SS_2377.1) and RSV-B (https://doi.org/10.62599/PP_SS_2410.1).
+
