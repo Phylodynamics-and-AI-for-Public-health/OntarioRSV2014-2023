@@ -208,7 +208,7 @@ name="alignment">
                         </Re>
                         <becomeUninfectiousRate id="becomeUninfectiousRateSPEpi.t:rsvb_mira" spec="bdmmprime.parameterization.SkylineVectorParameter" processLength="@processLengthBDMMPrime.t:rsvb_mira" skylineValues="@becomeUninfectiousRateEpi.t:rsvb_mira" timesAreAges="true" typeSet="@typeSetBDMMPrime.t:rsvb_mira"/>
                         <samplingProportion id="samplingProportionSPEpi.t:rsvb_mira" spec="bdmmprime.parameterization.SkylineVectorParameter" processLength="@processLengthBDMMPrime.t:rsvb_mira" skylineValues="@samplingProportionEpi.t:rsvb_mira" timesAreAges="true" typeSet="@typeSetBDMMPrime.t:rsvb_mira">
-                            <parameter id="samplingProportionChangeTimesEpi.t:rsvb_mira" spec="parameter.RealParameter" dimension="1" estimate="false" lower="0.0" name="changeTimes">8.37</parameter>
+                            <parameter id="samplingProportionChangeTimesEpi.t:rsvb_mira" spec="parameter.RealParameter" estimate="false" lower="0.0" name="changeTimes">8.37</parameter>
                         </samplingProportion>
                         <rhoSampling id="rhoSamplingProbSPEpi.t:rsvb_mira" spec="bdmmprime.parameterization.TimedParameter" processLength="@processLengthBDMMPrime.t:rsvb_mira" timesAreAges="true" typeSet="@typeSetBDMMPrime.t:rsvb_mira"/>
                         <removalProb id="removalProbSPEpi.t:rsvb_mira" spec="bdmmprime.parameterization.SkylineVectorParameter" processLength="@processLengthBDMMPrime.t:rsvb_mira" timesAreAges="true" typeSet="@typeSetBDMMPrime.t:rsvb_mira">
@@ -239,7 +239,10 @@ name="alignment">
                     </LogNormal>
                 </distribution>
                 <prior id="ClockPrior.c:rsvb_mira" name="distribution" x="@clockRate.c:rsvb_mira">
-                    <Uniform id="Uniform.0" name="distr" upper="Infinity"/>
+                    <LogNormal id="LogNormalDistributionModel.16" meanInRealSpace="true" name="distr">
+                        <parameter id="RealParameter.106" spec="parameter.RealParameter" estimate="false" name="M">5.0E-4</parameter>
+                        <parameter id="RealParameter.107" spec="parameter.RealParameter" estimate="false" lower="0.0" name="S" upper="5.0">1.25</parameter>
+                    </LogNormal>
                 </prior>
                 <prior id="FrequenciesPrior.s:rsvb_mira" name="distribution" x="@freqParameter.s:rsvb_mira">
                     <distr id="Dirichlet.0" spec="distribution.Dirichlet">
@@ -288,10 +291,10 @@ name="alignment">
                     </Gamma>
                 </prior>
                 <distribution id="samplingProportionEpiPrior.t:rsvb_mira" spec="bdmmprime.util.priors.ZeroExcludingPrior" x="@samplingProportionEpi.t:rsvb_mira">
-                    <LogNormal id="LogNormalDistributionModel.2" meanInRealSpace="true" name="distr">
-                        <parameter id="RealParameter.26" spec="parameter.RealParameter" estimate="false" name="M">1.0</parameter>
-                        <parameter id="RealParameter.27" spec="parameter.RealParameter" estimate="false" lower="0.0" name="S" upper="5.0">1.25</parameter>
-                    </LogNormal>
+                    <Beta id="Beta.11" name="distr">
+                        <parameter id="RealParameter.104" spec="parameter.RealParameter" estimate="false" name="alpha">2.0</parameter>
+                        <parameter id="RealParameter.105" spec="parameter.RealParameter" estimate="false" name="beta">2.0</parameter>
+                    </Beta>
                 </distribution>
             </distribution>
             <distribution id="likelihood" spec="CompoundDistribution" useThreads="true">

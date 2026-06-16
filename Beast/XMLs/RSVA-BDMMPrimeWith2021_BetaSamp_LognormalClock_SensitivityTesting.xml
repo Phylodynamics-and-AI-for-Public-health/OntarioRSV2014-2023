@@ -152,7 +152,7 @@ name="alignment">
             <parameter id="rateGT.s:rsva_mira_107" spec="parameter.RealParameter" lower="0.0" name="stateNode">1.0</parameter>
             <parameter id="freqParameter.s:rsva_mira_107" spec="parameter.RealParameter" dimension="4" lower="0.0" name="stateNode" upper="1.0">0.25</parameter>
             <parameter id="originBDMMPrime.t:rsva_mira_107" spec="parameter.RealParameter" name="stateNode">10.0</parameter>
-            <parameter id="ReEpi.t:rsva_mira_107" spec="parameter.RealParameter" dimension="16" lower="0.0" name="stateNode" upper="5.0">1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0</parameter>
+            <parameter id="ReEpi.t:rsva_mira_107" spec="parameter.RealParameter" dimension="16" lower="0.0" name="stateNode" upper="5.0">1.5 0.5 1.5 1.0 1.5 0.5 1.5 0.5 1.5 0.5 1.5 0.5 1.5 0.5 1.5 1.0</parameter>
             <parameter id="becomeUninfectiousRateEpi.t:rsva_mira_107" spec="parameter.RealParameter" lower="36.5" name="stateNode" upper="36.5">36.5</parameter>
             <parameter id="samplingProportionEpi.t:rsva_mira_107" spec="parameter.RealParameter" dimension="2" lower="0.0" name="stateNode" upper="1.0">0.1 0.1</parameter>
         </state>
@@ -207,7 +207,10 @@ name="alignment">
                     </LogNormal>
                 </distribution>
                 <prior id="ClockPrior.c:rsva_mira_107" name="distribution" x="@clockRate.c:rsva_mira_107">
-                    <Uniform id="Uniform.0" name="distr" upper="Infinity"/>
+                    <LogNormal id="LogNormalDistributionModel.15" meanInRealSpace="true" name="distr">
+                        <parameter id="RealParameter.102" spec="parameter.RealParameter" estimate="false" name="M">5.0E-4</parameter>
+                        <parameter id="RealParameter.103" spec="parameter.RealParameter" estimate="false" lower="0.0" name="S" upper="5.0">1.25</parameter>
+                    </LogNormal>
                 </prior>
                 <prior id="FrequenciesPrior.s:rsva_mira_107" name="distribution" x="@freqParameter.s:rsva_mira_107">
                     <distr id="Dirichlet.0" spec="distribution.Dirichlet">
@@ -256,10 +259,10 @@ name="alignment">
                     </Gamma>
                 </prior>
                 <distribution id="samplingProportionEpiPrior.t:rsva_mira_107" spec="bdmmprime.util.priors.ZeroExcludingPrior" x="@samplingProportionEpi.t:rsva_mira_107">
-                    <LogNormal id="LogNormalDistributionModel.2" meanInRealSpace="true" name="distr">
-                        <parameter id="RealParameter.26" spec="parameter.RealParameter" estimate="false" name="M">1.0</parameter>
-                        <parameter id="RealParameter.27" spec="parameter.RealParameter" estimate="false" lower="0.0" name="S" upper="5.0">1.25</parameter>
-                    </LogNormal>
+                    <Beta id="Beta.11" name="distr">
+                        <parameter id="RealParameter.104" spec="parameter.RealParameter" estimate="false" name="alpha">2.0</parameter>
+                        <parameter id="RealParameter.105" spec="parameter.RealParameter" estimate="false" name="beta">2.0</parameter>
+                    </Beta>
                 </distribution>
             </distribution>
             <distribution id="likelihood" spec="CompoundDistribution" useThreads="true">

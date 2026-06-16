@@ -25,7 +25,7 @@ rsvbColourRamp <- c("#B975B7","#3193CC","#00B2E3","#49A7A2","#8DC63F")
 
 #### Looking at RSVA ####
 # Let's load in the nexus tree now
-rsva_wg_tree <- read.beast("../Beast/RSVA-BDMMPrime.nexus")
+rsva_wg_tree <- read.beast("../Beast/RSVA.nexus")
 
 # Load metadata (CSV with columns: 'strain' and 'year')
 rsva_metadata <- read.csv("../Data/rsva_metadata_mira.csv") |> mutate(year = as.numeric(year))
@@ -71,7 +71,7 @@ rsvaDistribution <- rsva_metadata_filtered |> filter(year > 2010) |> select(date
 #### Looking at RSVB ####
 
 # Reading in the RSVB data now
-rsvb_wg_tree <- read.beast("../Beast/RSVB-BDMMPrime.nexus")
+rsvb_wg_tree <- read.beast("../Beast/RSVB.nexus")
 # Load phylogenetic tree 
 rsvb_metadata <- read.csv("../Data/rsvb_metadata_mira.csv") |> mutate(year = as.numeric(year)) |>
 	rename(label = strain)

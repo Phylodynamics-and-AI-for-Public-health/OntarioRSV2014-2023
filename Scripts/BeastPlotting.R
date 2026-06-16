@@ -15,9 +15,7 @@
 
 #Questions or concerns can be directed to: George.Long@oahpp.ca
 
-#setwd("../")
 library(ape)
-#library(pammtools)
 library(dplyr)
 library(tidyr)
 library(ggplot2)
@@ -29,12 +27,9 @@ library(lubridate)
 library(scales)
 library(latex2exp)
 library(pbapply)
-library(bdskytools) # Installed from GitHub. Requires devtools
+#library(bdskytools) # Installed from GitHub. Requires devtools
 library(svglite)
 library(cowplot)
-
-# For Ali stuff only
-#library(fitdistrplus)
 
 setwd("../")
 # Functions
@@ -302,70 +297,29 @@ BeastLogAnalysis <- function(files, partitionNames, burnInPeriod = NA, diagPlott
 	return(list("LogFiles" = logList, "MCMCChain" = chainList, "Summarized" = beastSummarizedList))
 }
 
-ReCalculator <- function(beastOut, dates, partitionNames, period = "weeks"){
-	if(!any(c(exists("beastOut"),exists("dates"),exists("partitionNames")))){
-		stop("Missing an argument!")
-	}
+bdmmStepParsing <- function(medOrigin, endTimes, steps, mrsd){
+
+	# We need to get the dates sorted out first
+	Dates <- endTimes |> select(Variable, Median) |> mutate(Median = mrsd - (medOrigin - Median)) |> mutate(End = as.Date(date_decimal(Median))) |>
+		rename(Date = Median)
+	Dates$Start <- as.Date(date_decimal(c(mrsd - medOrigin, Dates$Date[1:(nrow(Dates)-1)])))
+
+	# This here will make sure we have the final era included
+	lastEra <- gsub(".*i","",Dates$Variable) |> as.numeric() |> max() +1
+	prefix <- strsplit(Dates$Variable[1], "\\.")[[1]][1]
+
+	Dates[nrow(Dates) + 1,] <- list(Variable = paste0(prefix,".i",lastEra), Median = mrsd,
+					End = as.Date(date_decimal(mrsd)), Start = Dates[nrow(Dates),"End"] |> pull())
 	
-	# Running the BeastLogParser
-	beastSummarizedList <- beastOut$Summarized
-	#chainList <- BeastOut$LogFiles
-	combinedLogs <- beastOut$LogFiles
-
-	#### Here's where I attempt to get the skyline results
-	# Getting the dates sorted out
-	ReSummarized <- lapply(partitionNames, function(protein){ # Now we need to do this for every partition
-		cat(paste0("Getting the reproductive numbers for ", protein,"\n"))
-		combinedLogs <- combinedLogs[[protein]]
-		datesProt <- dates |> filter(Partition == protein)
-
-		cat("Calculating the number of intervals based on the dates\n")
-		# Finding the origin and getting the dates
-		originLoc <- combinedLogs[,grepl("origin", colnames(combinedLogs))] |> as.matrix()
-		mostRecent <- datesProt$Date |> as_date() |> decimal_date() |> max()
-		originDate <- (mostRecent - median(originLoc)) |> date_decimal() # This will be used to give us a rough estimate of the intervals
-		intervals <- difftime(mostRecent |> date_decimal(), originDate, units = period) |> ceiling() |> as.numeric() 
-
-		cat("Getting the Skyline Grid ready\n")
-		tmrcaMed <- beastSummarizedList[[protein]]$Median[which(grepl("^Tree.*height$",beastSummarizedList[[protein]]$Variable))]
-
-		gridTimes <- seq(0, tmrcaMed, length.out=intervals) # Getting how many intervals we're interested in
-		
-		Re_sky <- combinedLogs[,grepl("reproduc", colnames(combinedLogs))] |> as.matrix()
-		#colnames(Re_sky)
-		
-		ReGridded <- mcmc(gridSkyline(Re_sky, originLoc, gridTimes)) # gridSkyline is coming from bdksytools. Still want to pull it out and make my own that's faster
-
-		cat("Summarizing the results\n")
-		ReSummarized <- tibble(Date = date_decimal(mostRecent - as.numeric(colnames(ReGridded))),
-					  #ESS = coda:::effectiveSize(ReGridded),
-					  Mean = ReGridded |> as_tibble() |> sapply(mean),
-					  Median = ReGridded |> as_tibble() |> sapply(median), 
-					  HPDLo95 = HPDinterval(ReGridded)[,1], 
-					  HPDHi95 = HPDinterval(ReGridded)[,2],
-					  HPDLo99 = HPDinterval(ReGridded,prob = 0.99)[,1], 
-					  HPDHi99 = HPDinterval(ReGridded,prob = 0.99)[,2],
-					  HPDLo80 = HPDinterval(ReGridded,prob = 0.80)[,1], 
-					  HPDHi80 = HPDinterval(ReGridded,prob = 0.80)[,2])
-		
-		write.table(ReSummarized, paste0("Results/",protein,"_ReSummary.tab"), sep = "\t", quote = F, row.names =F)
-
-		cat(paste0(rep("#",40), collapse = ""), "\n")
-		cat("Number of Intervals = ", intervals,"\n")
-		#cat("Burn-In = ", burnInPeriod,"\n")
-		cat(paste0(rep("#",40), collapse = ""), "\n")
-		return(ReSummarized)
-		})
-	
-	names(ReSummarized) <- partitionNames
-	return(ReSummarized)
+	# Now we need to merge the Re values with the dates that we just pulled out
+	stepResults <- steps |> select(Variable, Median, HPDLo, HPDHi) |> inner_join(Dates, by = "Variable")
+	return(stepResults)
 }
 
 bdmmReParsing <- function(bdmmPrimeResults, mrsd){
 
 	# Finding the median of the origin
 	originbdmmPrime <- bdmmPrimeResults |> filter(grepl("origin", Variable)) |> pull(Median)
-
 	# We need to get the dates sorted out first
 	Dates <- bdmmPrimeResults |> filter(grepl("ReSP.*_endtime", Variable)) |> select(Variable, Median) |> rename(Date = Median) |>
 		mutate(Date = mrsd - (originbdmmPrime - Date)) |> mutate(End = as.Date(date_decimal(Date)))
@@ -384,7 +338,7 @@ bdmmReParsing <- function(bdmmPrimeResults, mrsd){
 	return(reResults)
 }
 
-bdmmTrajectoryFileReading = function(filepath, burnin) {
+bdmmTrajectoryFileReading <- function(filepath, burnin) {
   cat("\nReading in the BDMM Trajectory file. This can take a few minutes.\n")
   cat("Note: this is only reading the population size!\n")
 
@@ -392,54 +346,76 @@ bdmmTrajectoryFileReading = function(filepath, burnin) {
 	  stop("This command uses awk to parse the file due to its typical large size. Please figure out another way to do this.")
   }
 
-  command = paste0("zcat ", filepath, '| awk \'BEGIN{FS ="\\t"; OFS = "\\t"} /Sample/{print $0; next} {if($1 > ', burnin, ' && NF > 4 && $4 == "N") print $0}\' | gzip > tmp.tab.gz')
+  command = paste0("zcat ", filepath, '| awk -f Scripts/BDMMPrimeTrajectoryParsing.awk -v burnin=',burnin,' | gzip > tmp.tab.gz')
 
   cat("Running the awk command to summarize the dataframe\n")
-  system(command, intern = F)# |> strsplit("\t") |> data.frame() |> t() |> tibble()
+  system(command, intern = F)
   cat("Loading in the filtered file\n")
-  bdmmData <- read.delim(paste0("tmp.tab.gz"))
+  bdmmData <- read.delim("tmp.tab.gz")
+
+  if("O" %in% colnames(bdmmData)){ # If we see the O column, we want to remove it
+	bdmmData <- bdmmData[,!(colnames(bdmmData) %in% "O")]
+  }
 
   system(paste0("rm tmp.tab.gz"))
 
   return(bdmmData)
 }
 
-bdmmTrajectoryParsing <- function(file, depth, mrsd, burnin){
+bdmmTrajectoryParsing <- function(file, depth, mrsd, burnin, periods = "weeks"){
 	# Loading in the data
 	if(length(file) == 1){
 		cat("------------------\n")
-		trajectories <- bdmmTrajectoryFileReading(file, burnin)
+		trajectories <- bdmmTrajectoryFileReading(file, burnin) |>
+			mutate(across(contains("."), ~ replace_na(.x,0)))
 	}else{
 		cat("------------------\n")
 		trajectories <- pblapply(file, cl = 1,  function(i){
-			       tmp <- bdmmTrajectoryFileReading(i,burnin) |> mutate(Run = i)
-		}) |> bind_rows()
+			       bdmmTrajectoryFileReading(i,burnin) |> mutate(Run = i)
+		}) |> bind_rows() |>
+			mutate(across(contains("."), ~ replace_na(.x,0)))
 	}
 		cat("------------------\n")
 
 	# Getting the Population size
 	# Interpolating between all the points
 	cat("Getting the interpolations going\n")
-	ages <- seq(0,depth, length.out = 1001)
+	
+	# Need to figure out the length of the dataframe!
+	numPeriods <- case_when(
+		periods == "years" ~  floor(depth * 1),
+		periods == "months" ~ floor(depth * 365/ 30),
+		periods == "weeks" ~  floor(depth * 365/ 7),
+		periods == "days" ~   floor(depth * 365/ 1),
+		.unmatched = "error"
+	)
+
+	ages <- seq(0,depth, length.out = numPeriods)
 	if(length(file) == 1){
-		interpolated <- trajectories |> group_by(Sample) |> reframe(N = approx(age, value, ages, method = "constant", f = 0, yright = 0)$y, age = ages)
+		interpolated <- trajectories |> group_by(Sample) |>
+			reframe(N = approx(age, value, ages, method = "constant", f = 0, yright = 0)$y, age = ages)
 	}else{
-		interpolated <- trajectories |> group_by(Run,Sample) |> reframe(N = approx(age, value, ages, method = "constant", f = 0, yright = 0)$y, age = ages)
+		interpolated <- trajectories |> group_by(Run, Sample) |>
+			reframe(across(contains("."), ~approx(Age, .x, ages, method = "constant", f = 0, yright = 0)$y), Age = ages)
+		#interpolated <- trajectories |> group_by(Run,Sample) |> reframe(N = approx(age, value, ages, method = "constant", f = 0, yright = 0)$y, age = ages)
 	}
 
 	# Translating the ages
 	cat("Converting to years\n")
-	interpolated$age <- (mrsd - interpolated$age) |> date_decimal()
+	interpolated$Age <- (mrsd - interpolated$Age) |> date_decimal()
 
 	# Summarizing the results
 	cat("Getting the final dataframe\n")
-	interpolated <- interpolated |> mutate(age = as.Date(age))
+	interpolated <- interpolated |> mutate(Age = as.Date(Age))
+	longInterp <- interpolated |> pivot_longer(-c(Run, Sample, Age), names_to = "Variable", values_to = "Value") |> select(-c(Run, Sample))
 
-	interpolated <- split(interpolated$N, interpolated$age) |> pbsapply(cl = 8, FUN = function(N){
-				    return(list(low = quantile(N,0.025), med = median(N), hi = quantile(N, 0.975)))
-			}) |> t() |> as.data.frame() |> mutate(low = as.numeric(low), med = as.numeric(med), hi = as.numeric(hi))
-	interpolated$age <- as.Date(row.names(interpolated))
-	return(interpolated)
+	summarizedInterp <- split(longInterp, longInterp$Age) |> pblapply(cl = 8, function(x){
+			y = x |> group_by(Variable) |> reframe(low = quantile(Value, 0.025), med = median(Value), hi = quantile(Value, 0.975))
+			y$Age = x$Age[1]
+			return(y)
+		}) |> bind_rows()
+
+	return(list(summarized = summarizedInterp, trajectory = trajectories))
 }
 
 NeCalculatorSkyGrid <- function(beastOut, dates, partitionNames){
@@ -448,7 +424,6 @@ NeCalculatorSkyGrid <- function(beastOut, dates, partitionNames){
 	}
 	
 	# Running the BeastLogParser
-	beastSummarizedList <- beastOut$Summarized
 	#chainList <- BeastOut$LogFiles
 	combinedLogs <- beastOut$LogFiles
 
@@ -494,52 +469,25 @@ NeCalculatorSkyGrid <- function(beastOut, dates, partitionNames){
 		write.table(NeSummarized, paste0("Results/",protein,"_NeSkyGrid.tab"), sep = "\t", quote = F, row.names =F)
 		NeSummarized$Protein <- protein
 		return(NeSummarized)
-		})
+	})
 	names(NeSummarizedSkygrid) <- partitionNames
 	return(NeSummarizedSkygrid)
 
 	}
 
-bdskyReCalculator <- function(beastOutSummarized, mrsd){
-	if(!any(c(exists("beastOut"),exists("mrsd")))){
-		stop("Missing an argument!")
-	}
-
-	# Let's pull out the required rows from the beast summary table
-	RequiredReValues <- beastOutSummarized |> filter(grepl("Tree.height|reproductiveNumber", Variable)) 
-
-	# What's the median height of the tree?
-	height <- RequiredReValues$Median[1]
-
-	# We need to get the number of intervals for the height to be broken up into
-	numIntervals <- nrow(RequiredReValues) - 1 # -1 since the tree height is included
-	intervals <- height/numIntervals 
-
-	# Calculating the dates where each dimension starts
-	Dates <- rev(date_decimal(mrsd - intervals * 1:numIntervals)) # reversed so that the intervals are in the correct order
-	
-	# Making the dataframe!
-	BDSKYReResults <- RequiredReValues[-1,] |> mutate(Start = Dates, End = c(Dates[-1],date_decimal(mrsd)))
-
-	return(BDSKYReResults)
-}
-
 colourSubtypeLine <- c("RSV-B" = "#0369AC", "RSV-A" = "#D81A21", "EpiEstim" = "#92278F")
 colourSegment <- c("NA" = "#F15A22", "HA" = "#49A7A2")
 colourSubtype <- c("RSV-B" = "#586BA4", "RSV-A" = "#F76C5E", "EpiEstim" = "#B975B7")
-#colourProteinLine <- c("HA" = "#0369AC", "NA" = "#D81A21")
-#colourProtein <- c("HA" = "#DBE9F5", "NA" = "#FFE0E2")
 coloursChain <- c("Black", "#3193CC", "#F0454B","#39B54A", "#B975B7", "#F15A22", "#CBA52E")
 
 # Getting the dates sorted out
 partitionNames <- c("RSV-A", "RSV-B")
 
 alignmentFiles <- c("rsva_mira_107.mafft.fasta", "rsvb_mira.mafft.fasta")
-#alignmentFiles <- c("G_Gene/Input/rsva_dataset_g_gene_130_mafft.fasta", "G_Gene/Input/rsvb_g_gene__156_dataset_mafft.fasta")
 dates <- read.delim("rsva_dates.txt", header = T) |> bind_rows(read.delim("rsvb_dates.txt", header = T))
 colnames(dates) <- c("Genome","Date")
 
-seqNames <- lapply(1:length(alignmentFiles), function(f){
+seqNames <- lapply(seq_along(alignmentFiles), function(f){
 	seqNames <- read.FASTA(alignmentFiles[f]) |> names()
 	data.frame(Genome = seqNames, Partition = rep(partitionNames[f], length(seqNames)))
 	}) |> bind_rows()
@@ -548,6 +496,9 @@ datesSeqs <- seqNames |> left_join(dates)
 mrsds <- datesSeqs |> group_by(Partition) |> mutate(Date = as.Date(Date) |> decimal_date()) |> select(-Genome) |>
 	filter(Date == max(Date)) |> distinct() |> pull(Date, name = Partition)
 path <- "Beast/Results"
+
+seasons <- data.frame(Start = as.Date(c("2014-08-31","2015-08-31","2016-08-31","2017-08-31","2018-08-31","2019-08-31","2021-08-31","2022-08-31")),
+		End = as.Date(c("2015-02-28","2016-02-28","2017-02-28","2018-02-28","2019-02-28","2020-02-28","2022-02-28","2023-02-28")))
 
 #### Skygrid Analysis ####
 # Getting the data sorted out
@@ -584,9 +535,6 @@ rsvaNeWGS[[1]] |> bind_rows(rsvbNeWGS[[1]]) |> filter(Date >= 2020.25) |>
 	group_by(Protein) |> filter(Median == min(Median)) |>
 	as.data.frame()
 
-seasons <- data.frame(Start = as.Date(c("2014-08-31","2015-08-31","2016-08-31","2017-08-31","2018-08-31","2019-08-31","2021-08-31","2022-08-31")),
-		End = as.Date(c("2015-02-28","2016-02-28","2017-02-28","2018-02-28","2019-02-28","2020-02-28","2022-02-28","2023-02-28")))
-
 treeHeightSky <- rsvaBeast$Summarized[[1]][4,c(5:7)] |> mutate(Subgroup = "RSV-A") |>
 	bind_rows(rsvbBeast$Summarized[[1]][4,c(5:7)] |> mutate(Subgroup = "RSV-B")) |>
 	mutate(MRSD = mrsds) |> mutate(Median = MRSD - Median, HPDLo = MRSD - HPDLo, HPDHi = MRSD - HPDHi) |>
@@ -616,72 +564,27 @@ wgsPlot <- rsvaNeWGS[[1]] |> bind_rows(rsvbNeWGS[[1]]) |>
 rsvaNeWGS[[1]] |> bind_rows(rsvbNeWGS[[1]]) |> write.table("Results/SkygridNE.tab", sep = "\t", row.names = F, quote = F)
 #ggsave("Figures/SkyGridPlot.svg", wgsPlot, width = 6, height = 4)
 
-##### BDSKY Analysis ####
-## RSV-A
-rsvaBDSKYfiles <- list.files(path, pattern = ".*RSVA_BDSKY.*Six.*.log.gz", recursive = T, full.names = T)
-rsvaSkyline <- BeastLogAnalysis(rsvaBDSKYfiles, "RSV-A", diagPlotting = T, plotting =F, burnInPeriod = 6e6)
-#rsvaSkylineRe <- ReCalculator(rsvaSkyline, datesSeqs, partitionNames = "RSV-A")[[1]] |> mutate(Subgroup = "RSV-A")
-rsvaSkylineReDistinct <- bdskyReCalculator(rsvaSkyline$Summarized$`RSV-A`, mrsds["RSV-A"]) |> mutate(Subgroup = "RSV-A")
-
-# RSV-B
-rsvbBDSKYfiles <- list.files(path, pattern = ".*RSVB_BDSKY.*Six.*..log.gz", recursive = T, full.names = T)
-rsvbSkyline <- BeastLogAnalysis(rsvbBDSKYfiles, "RSV-B", diagPlotting = T, plotting =F, burnInPeriod = 6e6)
-#rsvbSkylineRe <- ReCalculator(rsvbSkyline, datesSeqs, partitionNames = "RSV-B")[[1]] |> mutate(Subgroup = "RSV-B")
-rsvbSkylineReDistinct <- bdskyReCalculator(rsvbSkyline$Summarized$`RSV-B`, mrsds["RSV-B"]) |> mutate(Subgroup = "RSV-B")
-
-# Now to plot the results
-#continuousPlot <- rsvaSkylineRe |> bind_rows(rsvbSkylineRe) |>
-#	ggplot(aes(x = Date, y = Median, ymin = HPDLo95, ymax = HPDHi95, fill = Subgroup, colour = Subgroup)) +
-#	theme_classic() +
-#	geom_hline(yintercept = 1, lty =2) +
-#	geom_ribbon(colour = NA, alpha = 0.5) +
-#	geom_line() +
-#	scale_colour_manual(values = colourSubtypeLine) +
-#	scale_fill_manual(values = colourSubtype) +
-#	scale_x_datetime(breaks = breaks_pretty(20)) +
-#	scale_y_continuous(breaks = extended_breaks(10)) +
-#	ylab(TeX("$R_t$")) +
-#	xlab("Date") +
-#	theme(legend.position = "bottom", legend.title.position = "top", axis.text.x = element_text(angle = 45, hjust =1, vjust = 1))
-
-finalStep <- rsvaSkylineReDistinct |> bind_rows(rsvbSkylineReDistinct) |> group_by(Subgroup) |> filter(End == max(End))
-distinctPlot <- rsvaSkylineReDistinct |> bind_rows(rsvbSkylineReDistinct) |>
-	ggplot(aes(x = Start, xend = End, xmin = Start, xmax = End, y = Median, ymin = HPDLo, ymax = HPDHi, colour = Subgroup, fill = Subgroup)) +
-	theme_classic() +
-	scale_x_datetime(breaks = breaks_pretty(10)) +
-	scale_y_continuous(breaks = extended_breaks(n = 10)) +
-	scale_fill_manual(values = colourSubtype) +
-	scale_colour_manual(values = colourSubtypeLine) +
-	#coord_cartesian(xlim = c(as.Date("2014-01-01"), as.Date("2023-12-31"))) +
-	geom_hline(yintercept = 1, lty =2) +
-	geom_vline(xintercept = as.Date("2021-10-01"), lty = 2) +
-	facet_wrap(facets = "Subgroup") +
-	#geom_smooth(se = F, alpha = 0.25, lty = 2) +
-	geom_rect(colour = NA, alpha = 0.5) +
-	geom_step() +
-	geom_segment(data = finalStep) +
-	ylab(TeX("$R_t$")) +
-	xlab("Date") +
-	theme(legend.position = "bottom", legend.title.position = "top", axis.text.x = element_text(angle = 45, hjust =1, vjust = 1))
-
-#ggarrange(distinctPlot, wgsPlot, common.legend = T, legend = "bottom", align = "hv", labels = "auto", nrow = 2)
-#ggsave("Figures/UpdatedBDSKY.svg", distinctPlot, width = 6, height = 4)
-#
 ### BDMM Analysis ####
 # RSV-A
-files <- list.files(path, pattern = ".*RSVA-BDMM.*With2021.log.gz", recursive = T, full.names = T) 
-rsvaBDMM <- BeastLogAnalysis(files, "RSV-A_BDMM", diagPlotting = F, plotting = F, burnInPeriod = 1e7)
-rsvaReBDMM <- bdmmReParsing(rsvaBDMM$Summarized$`RSV-A_BDMM`, mrsds["RSV-A"]) |> mutate(Subgroup = "RSV-A")
+files <- list.files(path, pattern = ".*RSVA-BDMM.*.log", recursive = T, full.names = T) 
+rsvaBDMM <- BeastLogAnalysis(files, "RSV-A_BDMM", diagPlotting = F, plotting = F, burnInPeriod = 6e6)
+
+medOrigin <- rsvaBDMM$Summarized$`RSV-A_BDMM` |> filter(grepl("origin", Variable)) |> pull(Median)
+endTimes  <- rsvaBDMM$Summarized$`RSV-A_BDMM` |> filter(grepl("Re.*endtime", Variable)) |> mutate(Variable = gsub("_endtime", "", Variable))
+steps  <- rsvaBDMM$Summarized$`RSV-A_BDMM` |> filter(grepl("Re.*\\d(?!_)", Variable, perl = T))
+rsvaReBDMM <- bdmmStepParsing(medOrigin, endTimes, steps, mrsds["RSV-A"]) |> mutate(Subgroup = "RSV-A") 
 
 #RSV-B
-rsvbBDMMfiles <- list.files(path, pattern = ".*RSVB-BDMM.*With2021.log.gz", recursive = T, full.names = T)
-rsvbBDMM <- BeastLogAnalysis(rsvbBDMMfiles, "RSV-B_BDMM", diagPlotting =F, plotting = F, burnInPeriod = 1e7)
-rsvbReBDMM <- bdmmReParsing(rsvbBDMM$Summarized$`RSV-B_BDMM`, mrsds["RSV-B"]) |> mutate(Subgroup = "RSV-B")
+files <- list.files(path, pattern = ".*RSVB-BDMM.*.log.gz", recursive = T, full.names = T)
+rsvbBDMM <- BeastLogAnalysis(files, "RSV-B_BDMM", diagPlotting =F, plotting = F, burnInPeriod = 6e6)
+
+medOrigin <- rsvbBDMM$Summarized$`RSV-B_BDMM` |> filter(grepl("origin", Variable)) |> pull(Median)
+endTimes  <- rsvbBDMM$Summarized$`RSV-B_BDMM` |> filter(grepl("Re.*endtime", Variable)) |> mutate(Variable = gsub("_endtime", "", Variable))
+steps  <- rsvbBDMM$Summarized$`RSV-B_BDMM` |> filter(grepl("Re.*\\d(?!_)", Variable, perl = T))
+rsvbReBDMM <- bdmmStepParsing(medOrigin, endTimes, steps, mrsds["RSV-B"]) |> mutate(Subgroup = "RSV-B") 
 
 rsvaBDMM$Summarized[[1]] |> filter(grepl("origin|height", Variable)) |> 
 	mutate(across(c(Mean, Median, HPDLo, HPDHi), ~ mrsds["RSV-A"] - .x)) |> as.data.frame()
-
-rsvbBDMM$Summarized[[1]] |> filter(grepl("clockRate", Variable)) |>  as.data.frame()
 
 rsvbBDMM$Summarized[[1]] |> filter(grepl("origin|height", Variable)) |> 
 	mutate(across(c(Mean, Median, HPDLo, HPDHi), ~ mrsds["RSV-B"] - .x)) |> as.data.frame()
@@ -695,11 +598,9 @@ rsvaReBDMM |> bind_rows(rsvbReBDMM) |> select(-c(Variable, Date)) |> select(Subg
 
 treeHeight <- rsvaBDMM$Summarized[[1]][18,c(5:7)] |> mutate(Subgroup = "RSV-A") |>
 	bind_rows(rsvbBDMM$Summarized[[1]][18,c(5:7)] |> mutate(Subgroup = "RSV-B")) |>
-	mutate(MRSD = mrsds) |> mutate(Median = MRSD - Median, HPDLo = MRSD - HPDLo, HPDHi = MRSD - HPDHi) |>
+	mutate(MRSD = mrsds[1]) |> mutate(Median = MRSD - Median, HPDLo = MRSD - HPDLo, HPDHi = MRSD - HPDHi) |>
 	mutate(Median = date_decimal(Median), HPDLo = date_decimal(HPDLo), HPDHi = date_decimal(HPDHi)) |>
 	select(Subgroup, HPDLo, HPDHi) 
-	#pivot_longer(-Subgroup)
-
 
 # Plotting the results
 finalStep <- rsvaReBDMM |> bind_rows(rsvbReBDMM) |> group_by(Subgroup) |> filter(Date == max(Date))
@@ -722,22 +623,20 @@ bdmmPlot <- rsvaReBDMM |> bind_rows(rsvbReBDMM) |>
 	xlab("Date") +
 	theme(legend.position = "bottom", axis.text.x = element_blank(), legend.title.position = "top", axis.title.x  = element_blank())
 
-#ggarrange(bdmmPlot, wgsPlot, common.legend = T, legend = "bottom", labels = "auto", align = "hv", nrow = 2)
-
-#ggsave("Figures/BDMMSkygrid.svg", width = 9, height= 6)
-#
-#ggsave("Figures/BDMM.svg",bdmmPlot + theme(axis.text.x = element_text()), width = 6, height = 4)
-#ggsave("Figures/Ne.svg",wgsPlot, width = 6, height = 4)
-
 # Plotting the infections
-files <- list.files(path, pattern = ".*RSVA-BDMM.*With2021.*.traj.gz", recursive = T, full.names = T) 
-rsvaBDMMTraj <- bdmmTrajectoryParsing(files, 13, mrsds["RSV-A"], burnin = 1e7)
+files <- list.files(path, pattern = ".*RSVA.*_trimmed.traj.gz", recursive = T, full.names = T) 
+rsvaBDMMTraj <- bdmmTrajectoryParsing(files, 13, mrsds["RSV-A"], burnin = 6e6)
 
-files <- list.files(path, pattern = ".*RSVB-BDMM.*With2021.*.traj.gz", recursive = T, full.names = T) 
-rsvbBDMMTraj <- bdmmTrajectoryParsing(files, 13, mrsds["RSV-B"], 1e7)
+files <- list.files(path, pattern = ".*RSVB.*_trimmed.traj.gz", recursive = T, full.names = T) 
+rsvbBDMMTraj <- bdmmTrajectoryParsing(files, 13, mrsds["RSV-B"], 6e6)
 
-trajPlotLog <- rsvaBDMMTraj |> mutate(Subgroup = "RSV-A") |> bind_rows(rsvbBDMMTraj |> mutate(Subgroup = "RSV-B")) |>
-	ggplot(aes(x = age, y = med, ymin = low, ymax = hi, fill = Subgroup, colour = Subgroup)) +
+rsvaBDMMTraj$summarized |> mutate(Subgroup = "RSV-A") |> bind_rows(rsvbBDMMTraj$summarized |> mutate(Subgroup = "RSV-B")) |>
+	filter(Variable == "N.0") |> select(Subgroup, Age, low, med, hi) |>
+	write.table("Results/ModelledInfections.tab", quote = F, row.names = F, sep ="\t")
+
+trajPlotLog <- rsvaBDMMTraj$summarized |> mutate(Subgroup = "RSV-A") |> bind_rows(rsvbBDMMTraj$summarized |> mutate(Subgroup = "RSV-B")) |>
+	filter(Variable == "N.0") |>
+	ggplot(aes(x = Age, y = med, ymin = low, ymax = hi, fill = Subgroup, colour = Subgroup)) +
 	theme_classic() +
 	geom_rect(inherit.aes = F, data = seasons, aes(xmin = Start, xmax = End, ymin = 0, ymax = Inf), colour = NA, fill = "grey80", alpha = 0.5) +
 	geom_ribbon(alpha = 0.25, colour = NA) +
@@ -751,127 +650,55 @@ trajPlotLog <- rsvaBDMMTraj |> mutate(Subgroup = "RSV-A") |> bind_rows(rsvbBDMMT
 	scale_colour_manual(values = colourSubtypeLine) +
 	theme(legend.position = "bottom", axis.text.x = element_blank(), legend.title.position = "top", axis.title.x  = element_blank()) 
 
-#rsvaBDMMTraj |> mutate(Subgroup = "RSV-A") |> bind_rows(rsvbBDMMTraj |> mutate(Subgroup = "RSV-B")) |> 
-#	write.table(file = "Results/PopTraj.tab", sep = "\t", row.names = F, quote = F)
-
 ggarrange(bdmmPlot, trajPlotLog, wgsPlot,  common.legend = T, legend = "bottom", labels = "auto", align = "hv", nrow = 3)
 ggsave("Figures/Fig3_Inf.svg", width = 9, height = 6)
 
-#ggsave("Figures/BDMM_traj.svg",trajPlotLog + theme(axis.text.x = element_text()), width = 6, height = 4)
 
-#### Comparison of BDSKY vs BDMM ####
-finalStep <- rsvbReBDMM |> bind_rows(rsvaReBDMM) |> mutate(Analysis = "BDMM") |> 
-	bind_rows(rsvbSkylineReDistinct |> bind_rows(rsvaSkylineReDistinct) |>
-	mutate(Analysis = "BDSKY") |> select(-c(ESS, Mean, SD))) |> 
-	group_by(Analysis, Subgroup) |> filter(End == max(End))
+##### Sensitivity Testing #####
 
-bdmmvbdsky <- rsvbReBDMM |> bind_rows(rsvaReBDMM) |> mutate(Analysis = "BDMM") |> 
-	bind_rows(rsvbSkylineReDistinct |> bind_rows(rsvaSkylineReDistinct) |>
-	mutate(Analysis = "BDSKY") |> select(-c(ESS, Mean, SD))) |> 
-	ggplot(aes(x = Start, xend = End, xmin = Start, xmax = End, y = Median, ymin = HPDLo, ymax = HPDHi, colour = Subgroup,
-		   fill = Subgroup, lty = Analysis)) +
+path <- "Beast/SensitivityTesting"
+
+# RSV-A - Informed
+files <- list.files(path, pattern = ".*RSVA-BDMM.*Testing.log.gz", recursive = T, full.names = T) 
+rsvaBDMMTesting <- BeastLogAnalysis(files, "RSV-A_Testing", diagPlotting = F, plotting = F, burnInPeriod = 6e6)
+
+## Calculating the Re values
+medOrigin <- rsvaBDMMTesting$Summarized[[1]] |> filter(grepl("origin", Variable)) |> pull(Median)
+endTimes  <- rsvaBDMMTesting$Summarized[[1]] |> filter(grepl("Re.*endtime", Variable)) |> mutate(Variable = gsub("_endtime", "", Variable))
+steps  <- rsvaBDMMTesting$Summarized[[1]] |> filter(grepl("Re.*\\d(?!_)", Variable, perl = T))
+rsvaReBDMMTesting <- bdmmStepParsing(medOrigin, endTimes, steps, mrsds["RSV-A"]) |> mutate(Subgroup = "RSV-A", Type = "Informed") 
+
+# RSV-A - Informed
+files <- list.files(path, pattern = ".*RSVB-BDMM.*Testing.log.gz", recursive = T, full.names = T) 
+rsvbBDMMTesting <- BeastLogAnalysis(files, "RSV-B_Testing", diagPlotting = F, plotting = F, burnInPeriod = 6e6)
+
+## Calculating the Re values
+medOrigin <- rsvbBDMMTesting$Summarized[[1]] |> filter(grepl("origin", Variable)) |> pull(Median)
+endTimes  <- rsvbBDMMTesting$Summarized[[1]] |> filter(grepl("Re.*endtime", Variable)) |> mutate(Variable = gsub("_endtime", "", Variable))
+steps  <- rsvbBDMMTesting$Summarized[[1]] |> filter(grepl("Re.*\\d(?!_)", Variable, perl = T))
+rsvbReBDMMTesting <- bdmmStepParsing(medOrigin, endTimes, steps, mrsds["RSV-B"]) |> mutate(Subgroup = "RSV-B", Type = "Informed") 
+
+# Now to plot the results
+plotDF <- bind_rows(list(rsvaReBDMMRegular, rsvaReBDMMTesting, rsvbReBDMMRegular, rsvbReBDMMTesting)) 
+
+finalStep <- plotDF |> group_by(Subgroup, Type) |> filter(Date == max(Date))
+
+plotDF |> ggplot(aes(x = Start, xend = End, xmin = Start, xmax = End, y = Median, ymin = HPDLo, ymax = HPDHi, colour = Subgroup, fill = Subgroup)) +
 	theme_classic() +
-	scale_x_date(breaks = breaks_pretty(n = 10)) +
+	scale_x_date(breaks = breaks_pretty(n = 10), limits = c(as.Date("2003-01-01"), as.Date("2023-06-01"))) +
 	scale_y_continuous(breaks = extended_breaks(n = 10)) +
 	scale_fill_manual(values = colourSubtype) +
 	scale_colour_manual(values = colourSubtypeLine) +
-	geom_rect(inherit.aes = F, data = seasons, aes(xmin = Start, xmax = End, ymin = 0, ymax = Inf), colour = NA, fill = "grey80", alpha = 0.5) +
+	geom_rect(inherit.aes = F, data = seasons, aes(xmin = Start, xmax = End, ymin = -Inf, ymax = Inf), colour = NA, fill = "grey80", alpha = 0.5) +
 	geom_hline(yintercept = 1, lty =2) +
-	#geom_rect(colour = NA, alpha = 0.5) +
+	#geom_rect(data = treeHeight, inherit.aes = F, aes(fill = Subgroup, colour= Subgroup, xmin = HPDHi, xmax = HPDLo, ymin = -Inf, ymax = Inf), lty = 2, show.legend = F, alpha = 0.25) +
+	facet_grid(Type ~ Subgroup) +
+	#geom_smooth(se = F, alpha = 0.25, lty = 2) +
+	geom_rect(colour = NA, alpha = 0.25) +
 	geom_step() +
 	geom_segment(data = finalStep) +
-	facet_wrap("Subgroup") +
 	ylab(TeX("$R_t$")) +
 	xlab("Date") +
-	theme(legend.position = "bottom", axis.text.x = element_text(angle = 45, hjust =1, vjust = 1), legend.title.position = "top")
-ggsave("Figures/BDSKYvBDMM.svg", width = 9, height = 6)
+	theme(legend.position = "bottom", legend.title.position = "top", axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1))
 
-
-# How to do different comparisons now...
-
-monthlyData <- rsvbReBDMM |> bind_rows(rsvaReBDMM) |> mutate(Analysis = "BDMM") |> 
-	bind_rows(rsvbSkylineReDistinct |> bind_rows(rsvaSkylineReDistinct) |>
-	mutate(Analysis = "BDSKY") |> select(-c(ESS, Mean, SD))) |>
-	group_by(Analysis, Subgroup) |>
-	mutate(Months = interval(Start, End) %/% months(1)) |>
-	apply(MARGIN = 1, function(x){
-	      dates <- as_datetime(x[3]) |> floor_date("month") - months(0:as.integer(x[10])) 
-	      data.frame(Analysis = x[9], Subgroup = x[8], Date = dates, Median = as.numeric(x[5]), HPDLo = as.numeric(x[6]), HPDHi = as.numeric(x[7]))
-		#ymd(x[3]) - months(0:as.integer(x[10]))
-	}) |> bind_rows() |> as_tibble()
-
-# Note, in cases where there are two values (usually at the boundaries) I'm using the mean to simply things
-monthlyData |> group_by(Subgroup, Analysis, Date) |> reframe(Median = Median, HPD = list(range(HPDLo, HPDHi)))
-
-medianComps <- monthlyData |> pivot_wider(id_cols = c(Date, Subgroup), names_from = Analysis, values_from = c(Median, HPDLo, HPDHi), values_fn = mean) |>
-	group_by(Date, Subgroup) |> summarize(bdmmvbdsky = Median_BDMM - Median_BDSKY,Signif = ifelse(HPDHi_BDMM < HPDLo_BDSKY | HPDHi_BDSKY < HPDLo_BDMM, T, F)) |>
-	filter(!is.na(bdmmvbdsky))
-
-
-signifPeriods <- split.data.frame(medianComps, medianComps$Subgroup) |> lapply(function(df){
-		sig = F
-		start = list()
-		end = list()
-		for(i in 1:length(df$Signif)){
-			if(df$Signif[i]){
-				if(sig == F){
-					start[length(start) + 1] <- df$Date[i] |> decimal_date()
-					sig = T
-				}else{
-					next
-				}
-			}else if(sig){
-				end[length(end) + 1] <- df$Date[i - 1] |> decimal_date()
-				sig = F
-			}else if(sig == F){
-				next
-			}
-		}
-
-		if(sig){
-			end[length(end) + 1]
-		}
-		df2 <- data.frame(Subgroup = df$Subgroup[1], Start = start |> unlist() |> unname(), End = end |> unlist() |> unname())
-		return(df2)
-	}) |> bind_rows() |> mutate(Start = date_decimal(Start), End = date_decimal(End))
-
-
-medianCompsPlot <- medianComps |> filter(!is.na(bdmmvbdsky)) |> ggplot(aes(x = Date, y = bdmmvbdsky, fill = Subgroup, colour = Subgroup, group = Subgroup)) +
-	theme_classic() +
-	scale_x_date(breaks = breaks_pretty(n = 10)) +
-	scale_y_continuous(breaks = extended_breaks(n = 10)) +
-	scale_fill_manual(values = colourSubtype) +
-	scale_colour_manual(values = colourSubtypeLine) +
-	#scale_size_manual(values = c("Significant" = 2, "Insignificant" = 1)) +
-	geom_hline(yintercept = 0, lty =2) +
-	facet_wrap("Subgroup") +
-	geom_rect(data = signifPeriods, inherit.aes = F, colour =NA, aes(fill= Subgroup, ymin = -Inf, ymax = Inf, xmin = Start, xmax = End), alpha = 0.25) +
-	geom_line() +
-	#geom_point() +
-	theme(legend.position = "bottom", axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1)) +
-	ylab(TeX("$R_{t, BDMM} - R_{t, BDSKY}$"))
-	#annotate(geom = "text", x = ymd("2006-06-01"), y = c(0.2,-0.2), label = c("BDMM", "BDSKY"))
-
-ggarrange(bdmmvbdsky, medianCompsPlot, nrow = 2, labels = "auto")
-ggsave("Figures/BDMMvBDSKY.svg", width = 9, height = 6)
-
-tmp <- monthlyData |> distinct() |> pivot_wider(id_cols = c(Date, Subgroup), names_from = Analysis, values_from = Median, values_fn = mean)  |>
-	filter(!is.na(BDSKY))
-
-tmp |> lm(formula = BDMM ~ BDSKY * Subgroup) |> summary()
-
-tmp |> ggplot(aes(x = BDSKY, y = BDMM, colour = Subgroup)) +
-	theme_classic() +
-	geom_abline(lty = 2) +
-	geom_point() +
-	geom_smooth(se = F, method = "lm") +
-	scale_colour_manual(values = colourSubtypeLine) +
-	scale_y_continuous(breaks = extended_breaks(10)) +
-	scale_x_continuous(breaks = extended_breaks(10)) +
-	theme(legend.position = "bottom")
-
-split.data.frame(tmp, f = tmp$Subgroup) |> lapply(function(x){
-							  y <- x |> as.data.frame()
-							  cor.test(y$BDMM, y$BDSKY)
-	})
-
+ggsave("Figures/RtSensitivity.svg", width = 6, height = 4)

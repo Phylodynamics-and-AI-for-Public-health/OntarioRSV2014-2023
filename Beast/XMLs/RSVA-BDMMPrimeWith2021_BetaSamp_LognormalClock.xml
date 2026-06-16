@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?><beast beautitemplate='Standard' beautistatus='' namespace="beast.core:beast.evolution.alignment:beast.evolution.tree.coalescent:beast.core.util:beast.evolution.nuc:beast.evolution.operators:beast.evolution.sitemodel:beast.evolution.substitutionmodel:beast.base.evolution.alignment:beast.pkgmgmt:beast.base.core:beast.base.inference:beast.base.evolution.tree.coalescent:beast.pkgmgmt:beast.base.core:beast.base.inference.util:beast.evolution.nuc:beast.base.evolution.operator:beast.base.inference.operator:beast.base.evolution.sitemodel:beast.base.evolution.substitutionmodel:beast.base.evolution.likelihood" required="CoupledMCMC v1.2.2:BEAST.base v2.7.8:BDSKY v1.5.1" version="2.7">
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><beast beautitemplate='Standard' beautistatus='' namespace="beast.core:beast.evolution.alignment:beast.evolution.tree.coalescent:beast.core.util:beast.evolution.nuc:beast.evolution.operators:beast.evolution.sitemodel:beast.evolution.substitutionmodel:beast.base.evolution.alignment:beast.pkgmgmt:beast.base.core:beast.base.inference:beast.base.evolution.tree.coalescent:beast.pkgmgmt:beast.base.core:beast.base.inference.util:beast.evolution.nuc:beast.base.evolution.operator:beast.base.inference.operator:beast.base.evolution.sitemodel:beast.base.evolution.substitutionmodel:beast.base.evolution.likelihood" required="CoupledMCMC v1.2.2:BEAST.base v2.7.8:BDMM-Prime v2.6.3:SA v2.1.1" version="2.7">
 
     <data
 id="rsva_mira_107"
@@ -151,10 +151,10 @@ name="alignment">
             <parameter id="rateCG.s:rsva_mira_107" spec="parameter.RealParameter" lower="0.0" name="stateNode">1.0</parameter>
             <parameter id="rateGT.s:rsva_mira_107" spec="parameter.RealParameter" lower="0.0" name="stateNode">1.0</parameter>
             <parameter id="freqParameter.s:rsva_mira_107" spec="parameter.RealParameter" dimension="4" lower="0.0" name="stateNode" upper="1.0">0.25</parameter>
-            <parameter id="origin_BDSKY_Serial.t:rsva_mira_107" spec="parameter.RealParameter" lower="0.0" name="stateNode" upper="Infinity">1000.0</parameter>
-            <parameter id="becomeUninfectiousRate_BDSKY_Serial.t:rsva_mira_107" spec="parameter.RealParameter" lower="36.5" name="stateNode" upper="36.5">36.5</parameter>
-            <parameter id="reproductiveNumber_BDSKY_Serial.t:rsva_mira_107" spec="parameter.RealParameter" dimension="36" lower="0.0" name="stateNode" upper="5.0">2.0</parameter>
-            <parameter id="samplingProportion_BDSKY_Serial.t:rsva_mira_107" spec="parameter.RealParameter" lower="0.0" name="stateNode" upper="1.0">0.01</parameter>
+            <parameter id="originBDMMPrime.t:rsva_mira_107" spec="parameter.RealParameter" name="stateNode">10.0</parameter>
+            <parameter id="ReEpi.t:rsva_mira_107" spec="parameter.RealParameter" dimension="16" lower="0.0" name="stateNode" upper="5.0">1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0</parameter>
+            <parameter id="becomeUninfectiousRateEpi.t:rsva_mira_107" spec="parameter.RealParameter" lower="36.5" name="stateNode" upper="36.5">36.5</parameter>
+            <parameter id="samplingProportionEpi.t:rsva_mira_107" spec="parameter.RealParameter" dimension="2" lower="0.0" name="stateNode" upper="1.0">0.1 0.1</parameter>
         </state>
         <init id="RandomTree.t:rsva_mira_107" spec="RandomTree" estimate="false" initial="@Tree.t:rsva_mira_107" taxa="@rsva_mira_107">
             <populationModel id="ConstantPopulation0.t:rsva_mira_107" spec="ConstantPopulation">
@@ -163,15 +163,54 @@ name="alignment">
         </init>
         <distribution id="posterior" spec="CompoundDistribution">
             <distribution id="prior" spec="CompoundDistribution">
-                <distribution id="BDSKY_Serial.t:rsva_mira_107" spec="bdsky.evolution.speciation.BirthDeathSkylineModel" becomeUninfectiousRate="@becomeUninfectiousRate_BDSKY_Serial.t:rsva_mira_107" origin="@origin_BDSKY_Serial.t:rsva_mira_107" reproductiveNumber="@reproductiveNumber_BDSKY_Serial.t:rsva_mira_107" samplingProportion="@samplingProportion_BDSKY_Serial.t:rsva_mira_107" tree="@Tree.t:rsva_mira_107"/>
-                <prior id="becomeUninfectiousRatePrior_BDSKY_Serial.t:rsva_mira_107" name="distribution" x="@becomeUninfectiousRate_BDSKY_Serial.t:rsva_mira_107">
+                <distribution id="BDMMPrime.t:rsva_mira_107" spec="bdmmprime.distribution.BirthDeathMigrationDistribution" tree="@Tree.t:rsva_mira_107">
+                    <parameterization id="EpiBDMMPrimeParameterization.t:rsva_mira_107" spec="bdmmprime.parameterization.EpiParameterization">
+                        <Re id="ReSPEpi.t:rsva_mira_107" spec="bdmmprime.parameterization.SkylineVectorParameter" skylineValues="@ReEpi.t:rsva_mira_107" timesAreAges="true">
+                            <parameter id="ReChangeTimesEpi.t:rsva_mira_107" spec="parameter.RealParameter" dimension="15" estimate="false" lower="0.0" name="changeTimes">0.4328767 0.9369863 1.432877 2.934696 3.432877 3.936986 4.432877 4.936986 5.432877 5.936986 6.431963 6.934696 7.432877 7.936986 8.432877</parameter>
+                            <processLength id="processLengthBDMMPrime.t:rsva_mira_107" spec="bdmmprime.util.ProcessLength" origin="@originBDMMPrime.t:rsva_mira_107"/>
+                            <typeSet id="typeSetBDMMPrime.t:rsva_mira_107" spec="bdmmprime.parameterization.TypeSet">
+                                <typeTraitSet id="typeTraitSet.t:rsva_mira_107" spec="bdmmprime.util.InitializedTraitSet" traitname="type" value="ON-SHL-RSV00001=NOT_SET,ON-SHL-RSV00003=NOT_SET,ON-SHL-RSV00004=NOT_SET,ON-SHL-RSV00005=NOT_SET,ON-SHL-RSV00006=NOT_SET,ON-SHL-RSV00007=NOT_SET,ON-SHL-RSV00008=NOT_SET,ON-SHL-RSV00009=NOT_SET,ON-SHL-RSV00011=NOT_SET,ON-SHL-RSV00012=NOT_SET,ON-SHL-RSV00013=NOT_SET,ON-SHL-RSV00014=NOT_SET,ON-SHL-RSV00015=NOT_SET,ON-SHL-RSV00017=NOT_SET,ON-SHL-RSV00018=NOT_SET,ON-SHL-RSV00019=NOT_SET,ON-SHL-RSV00021=NOT_SET,ON-SHL-RSV00026=NOT_SET,ON-SHL-RSV00030=NOT_SET,ON-SHL-RSV00032=NOT_SET,ON-SHL-RSV00043=NOT_SET,ON-SHL-RSV00044=NOT_SET,ON-SHL-RSV00045=NOT_SET,ON-SHL-RSV00046=NOT_SET,ON-SHL-RSV00047=NOT_SET,ON-SHL-RSV00048=NOT_SET,ON-SHL-RSV00049=NOT_SET,ON-SHL-RSV00053=NOT_SET,ON-SHL-RSV00054=NOT_SET,ON-SHL-RSV00055=NOT_SET,ON-SHL-RSV00057=NOT_SET,ON-SHL-RSV00059=NOT_SET,ON-SHL-RSV00060=NOT_SET,ON-SHL-RSV00061=NOT_SET,ON-SHL-RSV00062=NOT_SET,ON-SHL-RSV00063=NOT_SET,ON-SHL-RSV00064=NOT_SET,ON-SHL-RSV00066=NOT_SET,ON-SHL-RSV00069=NOT_SET,ON-SHL-RSV00070=NOT_SET,ON-SHL-RSV00071=NOT_SET,ON-SHL-RSV00072=NOT_SET,ON-SHL-RSV00073=NOT_SET,ON-SHL-RSV00074=NOT_SET,ON-SHL-RSV00075=NOT_SET,ON-SHL-RSV00076=NOT_SET,ON-SHL-RSV00077=NOT_SET,ON-SHL-RSV00078=NOT_SET,ON-SHL-RSV00079=NOT_SET,ON-SHL-RSV00080=NOT_SET,ON-SHL-RSV00081=NOT_SET,ON-SHL-RSV00082=NOT_SET,ON-SHL-RSV00084=NOT_SET,ON-SHL-RSV00085=NOT_SET,ON-SHL-RSV00086=NOT_SET,ON-SHL-RSV00087=NOT_SET,ON-SHL-RSV00088=NOT_SET,ON-SHL-RSV00089=NOT_SET,ON-SHL-RSV00090=NOT_SET,ON-SHL-RSV00091=NOT_SET,ON-SHL-RSV00092=NOT_SET,ON-SHL-RSV00093=NOT_SET,ON-SHL-RSV00094=NOT_SET,ON-SHL-RSV00095=NOT_SET,ON-SHL-RSV00096=NOT_SET,ON-SHL-RSV00098=NOT_SET,ON-SHL-RSV00099=NOT_SET,ON-SHL-RSV00100=NOT_SET,ON-SHL-RSV00101=NOT_SET,ON-SHL-RSV00103=NOT_SET,ON-SHL-RSV00104=NOT_SET,ON-SHL-RSV00106=NOT_SET,ON-SHL-RSV00107=NOT_SET,ON-SHL-RSV00111=NOT_SET,ON-SHL-RSV00112=NOT_SET,ON-SHL-RSV00115=NOT_SET,ON-SHL-RSV00118=NOT_SET,ON-SHL-RSV00122=NOT_SET,ON-SHL-RSV00123=NOT_SET,ON-SHL-RSV00124=NOT_SET,ON-SHL-RSV00125=NOT_SET,ON-SHL-RSV00127=NOT_SET,ON-SHL-RSV00128=NOT_SET,ON-SHL-RSV00129=NOT_SET,ON-SHL-RSV00130=NOT_SET,ON-SHL-RSV00131=NOT_SET,ON-SHL-RSV00132=NOT_SET,ON-SHL-RSV00133=NOT_SET,ON-SHL-RSV00134=NOT_SET,ON-SHL-RSV00135=NOT_SET,ON-SHL-RSV00136=NOT_SET,ON-SHL-RSV00137=NOT_SET,ON-SHL-RSV00138=NOT_SET,ON-SHL-RSV00139=NOT_SET,ON-SHL-RSV00140=NOT_SET,ON-SHL-RSV00141=NOT_SET,ON-SHL-RSV00142=NOT_SET,ON-SHL-RSV00143=NOT_SET,ON-SHL-RSV00144=NOT_SET,ON-SHL-RSV00145=NOT_SET,ON-SHL-RSV00146=NOT_SET,ON-SHL-RSV00147=NOT_SET,ON-SHL-RSV00148=NOT_SET,ON-SHL-RSV00149=NOT_SET,ON-SHL-RSV00151=NOT_SET,ON-SHL-RSV00152=NOT_SET,ON-SHL-RSV00153=NOT_SET">
+                                    <taxa id="TaxonSet.1" spec="TaxonSet" alignment="@rsva_mira_107"/>
+                                </typeTraitSet>
+                            </typeSet>
+                        </Re>
+                        <becomeUninfectiousRate id="becomeUninfectiousRateSPEpi.t:rsva_mira_107" spec="bdmmprime.parameterization.SkylineVectorParameter" processLength="@processLengthBDMMPrime.t:rsva_mira_107" skylineValues="@becomeUninfectiousRateEpi.t:rsva_mira_107" timesAreAges="true" typeSet="@typeSetBDMMPrime.t:rsva_mira_107"/>
+                        <samplingProportion id="samplingProportionSPEpi.t:rsva_mira_107" spec="bdmmprime.parameterization.SkylineVectorParameter" processLength="@processLengthBDMMPrime.t:rsva_mira_107" skylineValues="@samplingProportionEpi.t:rsva_mira_107" timesAreAges="true" typeSet="@typeSetBDMMPrime.t:rsva_mira_107">
+                            <parameter id="samplingProportionChangeTimesEpi.t:rsva_mira_107" spec="parameter.RealParameter" estimate="false" lower="0.0" name="changeTimes">8.2</parameter>
+                        </samplingProportion>
+                        <rhoSampling id="rhoSamplingProbSPEpi.t:rsva_mira_107" spec="bdmmprime.parameterization.TimedParameter" processLength="@processLengthBDMMPrime.t:rsva_mira_107" timesAreAges="true" typeSet="@typeSetBDMMPrime.t:rsva_mira_107"/>
+                        <removalProb id="removalProbSPEpi.t:rsva_mira_107" spec="bdmmprime.parameterization.SkylineVectorParameter" processLength="@processLengthBDMMPrime.t:rsva_mira_107" timesAreAges="true" typeSet="@typeSetBDMMPrime.t:rsva_mira_107">
+                            <parameter id="removalProbEpi.t:rsva_mira_107" spec="parameter.RealParameter" estimate="false" lower="0.0" name="skylineValues" upper="1.0">1.0</parameter>
+                        </removalProb>
+                        <migrationRate id="migrationRateSPEpi.t:rsva_mira_107" spec="bdmmprime.parameterization.SkylineMatrixParameter" processLength="@processLengthBDMMPrime.t:rsva_mira_107" timesAreAges="true" typeSet="@typeSetBDMMPrime.t:rsva_mira_107">
+                            <parameter id="migrationRateEpi.t:rsva_mira_107" spec="parameter.RealParameter" estimate="false" lower="0.0" name="skylineValues">1.0</parameter>
+                        </migrationRate>
+                        <ReAmongDemes id="ReAmongDemesSPEpi.t:rsva_mira_107" spec="bdmmprime.parameterization.SkylineMatrixParameter" processLength="@processLengthBDMMPrime.t:rsva_mira_107" timesAreAges="true" typeSet="@typeSetBDMMPrime.t:rsva_mira_107">
+                            <parameter id="ReAmongDemesEpi.t:rsva_mira_107" spec="parameter.RealParameter" estimate="false" lower="0.0" name="skylineValues">0.0</parameter>
+                        </ReAmongDemes>
+                        <typeSet idref="typeSetBDMMPrime.t:rsva_mira_107"/>
+                        <processLength idref="processLengthBDMMPrime.t:rsva_mira_107"/>
+                    </parameterization>
+                    <parameter id="startTypePriorProbs.t:rsva_mira_107" spec="parameter.RealParameter" estimate="false" lower="0.0" name="startTypePriorProbs" upper="1.0">1.0</parameter>
+                    <typeTraitSet idref="typeTraitSet.t:rsva_mira_107"/>
+                </distribution>
+                <distribution id="ReEpiPrior.t:rsva_mira_107" spec="bdmmprime.util.priors.ZeroExcludingPrior" x="@ReEpi.t:rsva_mira_107">
                     <LogNormal id="LogNormalDistributionModel.0" meanInRealSpace="true" name="distr">
-                        <parameter id="RealParameter.18" spec="parameter.RealParameter" estimate="false" name="M">36.5</parameter>
-                        <parameter id="RealParameter.19" spec="parameter.RealParameter" estimate="false" name="S">1.0</parameter>
+                        <parameter id="RealParameter.20" spec="parameter.RealParameter" estimate="false" name="M">1.0</parameter>
+                        <parameter id="RealParameter.21" spec="parameter.RealParameter" estimate="false" lower="0.0" name="S" upper="5.0">1.25</parameter>
                     </LogNormal>
-                </prior>
+                </distribution>
+                <distribution id="becomeUninfectiousRateEpiPrior.t:rsva_mira_107" spec="bdmmprime.util.priors.ZeroExcludingPrior" x="@becomeUninfectiousRateEpi.t:rsva_mira_107">
+                    <LogNormal id="LogNormalDistributionModel.1" meanInRealSpace="true" name="distr">
+                        <parameter id="RealParameter.22" spec="parameter.RealParameter" estimate="false" name="M">36.5</parameter>
+                        <parameter id="RealParameter.23" spec="parameter.RealParameter" estimate="false" lower="0.0" name="S" upper="5.0">1.25</parameter>
+                    </LogNormal>
+                </distribution>
                 <prior id="ClockPrior.c:rsva_mira_107" name="distribution" x="@clockRate.c:rsva_mira_107">
-                    <Uniform id="Uniform.0" name="distr" upper="Infinity"/>
+                    <LogNormal id="LogNormalDistributionModel.15" meanInRealSpace="true" name="distr">
+                        <parameter id="RealParameter.102" spec="parameter.RealParameter" estimate="false" name="M">5.0E-4</parameter>
+                        <parameter id="RealParameter.103" spec="parameter.RealParameter" estimate="false" lower="0.0" name="S" upper="5.0">1.25</parameter>
+                    </LogNormal>
                 </prior>
                 <prior id="FrequenciesPrior.s:rsva_mira_107" name="distribution" x="@freqParameter.s:rsva_mira_107">
                     <distr id="Dirichlet.0" spec="distribution.Dirichlet">
@@ -183,7 +222,7 @@ name="alignment">
                         <parameter id="RealParameter.0" spec="parameter.RealParameter" estimate="false" name="mean">1.0</parameter>
                     </Exponential>
                 </prior>
-                <prior id="originPrior_BDSKY_Serial.t:rsva_mira_107" name="distribution" x="@origin_BDSKY_Serial.t:rsva_mira_107">
+                <prior id="processLengthBDMMPrimePrior.t:rsva_mira_107" name="distribution" x="@processLengthBDMMPrime.t:rsva_mira_107">
                     <Normal id="Normal.0" name="distr">
                         <parameter id="RealParameter.24" spec="parameter.RealParameter" estimate="false" name="mean">14.0</parameter>
                         <parameter id="RealParameter.25" spec="parameter.RealParameter" estimate="false" name="sigma">1.0</parameter>
@@ -219,18 +258,12 @@ name="alignment">
                         <parameter id="RealParameter.14" spec="parameter.RealParameter" estimate="false" name="beta">10.0</parameter>
                     </Gamma>
                 </prior>
-                <prior id="reproductiveNumberPrior_BDSKY_Serial.t:rsva_mira_107" name="distribution" x="@reproductiveNumber_BDSKY_Serial.t:rsva_mira_107">
-                    <LogNormal id="LogNormalDistributionModel.1" meanInRealSpace="true" name="distr">
-                        <parameter id="RealParameter.20" spec="parameter.RealParameter" estimate="false" name="M">1.0</parameter>
-                        <parameter id="RealParameter.21" spec="parameter.RealParameter" estimate="false" name="S">1.25</parameter>
-                    </LogNormal>
-                </prior>
-                <prior id="samplingProportionPrior_BDSKY_Serial.t:rsva_mira_107" name="distribution" x="@samplingProportion_BDSKY_Serial.t:rsva_mira_107">
-                    <LogNormal id="LogNormalDistributionModel.2" meanInRealSpace="true" name="distr">
-                        <parameter id="RealParameter.26" spec="parameter.RealParameter" estimate="false" name="M">1.0</parameter>
-                        <parameter id="RealParameter.27" spec="parameter.RealParameter" estimate="false" lower="0.0" name="S" upper="5.0">1.25</parameter>
-                    </LogNormal>
-                </prior>
+                <distribution id="samplingProportionEpiPrior.t:rsva_mira_107" spec="bdmmprime.util.priors.ZeroExcludingPrior" x="@samplingProportionEpi.t:rsva_mira_107">
+                    <Beta id="Beta.11" name="distr">
+                        <parameter id="RealParameter.104" spec="parameter.RealParameter" estimate="false" name="alpha">2.0</parameter>
+                        <parameter id="RealParameter.105" spec="parameter.RealParameter" estimate="false" name="beta">2.0</parameter>
+                    </Beta>
+                </distribution>
             </distribution>
             <distribution id="likelihood" spec="CompoundDistribution" useThreads="true">
                 <distribution id="treeLikelihood.rsva_mira_107" spec="ThreadedTreeLikelihood" data="@rsva_mira_107" tree="@Tree.t:rsva_mira_107">
@@ -313,23 +346,20 @@ name="alignment">
                 <parameter idref="freqParameter.s:rsva_mira_107"/>
             </operator>
         </operator>
-        <operator id="BDSKY_SerialBICEPSEpochTop.t:rsva_mira_107" spec="EpochFlexOperator" scaleFactor="0.1" tree="@Tree.t:rsva_mira_107" weight="2.0"/>
-        <operator id="BDSKY_SerialBICEPSEpochAll.t:rsva_mira_107" spec="EpochFlexOperator" fromOldestTipOnly="false" scaleFactor="0.1" tree="@Tree.t:rsva_mira_107" weight="2.0"/>
-        <operator id="BDSKY_SerialBICEPSTreeFlex.t:rsva_mira_107" spec="TreeStretchOperator" scaleFactor="0.01" tree="@Tree.t:rsva_mira_107" weight="2.0"/>
-        <operator id="BDSKY_SerialTreeRootScaler.t:rsva_mira_107" spec="kernel.BactrianScaleOperator" rootOnly="true" scaleFactor="0.1" tree="@Tree.t:rsva_mira_107" upper="10.0" weight="3.0"/>
-        <operator id="BDSKY_SerialUniformOperator.t:rsva_mira_107" spec="kernel.BactrianNodeOperator" tree="@Tree.t:rsva_mira_107" weight="30.0"/>
-        <operator id="BDSKY_SerialSubtreeSlide.t:rsva_mira_107" spec="kernel.BactrianSubtreeSlide" tree="@Tree.t:rsva_mira_107" weight="15.0"/>
-        <operator id="BDSKY_SerialNarrow.t:rsva_mira_107" spec="Exchange" tree="@Tree.t:rsva_mira_107" weight="15.0"/>
-        <operator id="BDSKY_SerialWide.t:rsva_mira_107" spec="Exchange" isNarrow="false" tree="@Tree.t:rsva_mira_107" weight="3.0"/>
-        <operator id="BDSKY_SerialWilsonBalding.t:rsva_mira_107" spec="WilsonBalding" tree="@Tree.t:rsva_mira_107" weight="3.0"/>
-        <operator id="becomeUninfectiousRateScaler_BDSKY_Serial.t:rsva_mira_107" spec="ScaleOperator" parameter="@becomeUninfectiousRate_BDSKY_Serial.t:rsva_mira_107" weight="2.0"/>
-        <operator id="reproductiveNumberScaler_BDSKY_Serial.t:rsva_mira_107" spec="ScaleOperator" parameter="@reproductiveNumber_BDSKY_Serial.t:rsva_mira_107" weight="10.0"/>
-        <operator id="samplingProportionScaler_BDSKY_Serial.t:rsva_mira_107" spec="ScaleOperator" parameter="@samplingProportion_BDSKY_Serial.t:rsva_mira_107" weight="10.0"/>
-        <operator id="updownBD_BDSKY_Serial.t:rsva_mira_107" spec="operator.UpDownOperator" scaleFactor="0.75" weight="2.0">
-            <up idref="reproductiveNumber_BDSKY_Serial.t:rsva_mira_107"/>
-            <down idref="becomeUninfectiousRate_BDSKY_Serial.t:rsva_mira_107"/>
+        <operator id="ReEpiScaler.t:rsva_mira_107" spec="ScaleOperator" parameter="@ReEpi.t:rsva_mira_107" weight="3.0"/>
+        <operator id="becomeUninfectiousRateEpiScaler.t:rsva_mira_107" spec="ScaleOperator" parameter="@becomeUninfectiousRateEpi.t:rsva_mira_107" weight="3.0"/>
+        <operator id="samplingProportionEpiScaler.t:rsva_mira_107" spec="ScaleOperator" parameter="@samplingProportionEpi.t:rsva_mira_107" weight="3.0"/>
+        <operator id="BDMMPrimeLeafToSA.t:rsva_mira_107" spec="sa.evolution.operators.LeafToSampledAncestorJump" tree="@Tree.t:rsva_mira_107" weight="10.0"/>
+        <operator id="BDMMPrimeSAWilsonBalding.t:rsva_mira_107" spec="sa.evolution.operators.SAWilsonBalding" tree="@Tree.t:rsva_mira_107" weight="10.0"/>
+        <operator id="BDMMPrimeSAWide.t:rsva_mira_107" spec="sa.evolution.operators.SAExchange" isNarrow="false" tree="@Tree.t:rsva_mira_107" weight="10.0"/>
+        <operator id="BDMMPrimeSANarrow.t:rsva_mira_107" spec="sa.evolution.operators.SAExchange" tree="@Tree.t:rsva_mira_107" weight="10.0"/>
+        <operator id="BDMMPrimeSAUniformOperator.t:rsva_mira_107" spec="sa.evolution.operators.SAUniform" tree="@Tree.t:rsva_mira_107" weight="20.0"/>
+        <operator id="BDMMPrimeSATreeRootScaler.t:rsva_mira_107" spec="sa.evolution.operators.SAScaleOperator" rootOnly="true" scaleFactor="0.95" tree="@Tree.t:rsva_mira_107" weight="1.0"/>
+        <operator id="BDMMPrimeSATreeScaler.t:rsva_mira_107" spec="sa.evolution.operators.SAScaleOperator" scaleFactor="0.95" tree="@Tree.t:rsva_mira_107" weight="3.0"/>
+        <operator id="originBDMMPrimeScaler.t:rsva_mira_107" spec="ScaleOperator" parameter="@originBDMMPrime.t:rsva_mira_107" weight="3.0"/>
+        <operator id="JointBDMMPrimeSkylineScaleOperator.t:rsva_mira_107" spec="bdmmprime.util.operators.JointSkylineScaleOperator" weight="3.0">
+            <skylineParameter idref="becomeUninfectiousRateSPEpi.t:rsva_mira_107"/>
         </operator>
-        <operator id="origScaler_BDSKY_Serial.t:rsva_mira_107" spec="ScaleOperator" parameter="@origin_BDSKY_Serial.t:rsva_mira_107" weight="1.0"/>
         <logger id="tracelog" spec="Logger" fileName="$(filebase).log" logEvery="6000" model="@posterior" sanitiseHeaders="true" sort="smart">
             <log idref="posterior"/>
             <log idref="likelihood"/>
@@ -344,11 +374,14 @@ name="alignment">
             <log idref="rateCG.s:rsva_mira_107"/>
             <log idref="rateGT.s:rsva_mira_107"/>
             <log idref="freqParameter.s:rsva_mira_107"/>
-            <log idref="BDSKY_Serial.t:rsva_mira_107"/>
-            <log idref="origin_BDSKY_Serial.t:rsva_mira_107"/>
-            <log idref="becomeUninfectiousRate_BDSKY_Serial.t:rsva_mira_107"/>
-            <log idref="reproductiveNumber_BDSKY_Serial.t:rsva_mira_107"/>
-            <log idref="samplingProportion_BDSKY_Serial.t:rsva_mira_107"/>
+            <log idref="originBDMMPrime.t:rsva_mira_107"/>
+            <log id="startTypePosteriorProbsLogger.t:rsva_mira_107" spec="bdmmprime.util.StartTypePosteriorProbsLogger" bdmmTreePrior="@BDMMPrime.t:rsva_mira_107"/>
+            <log id="typedTreeStats.t:rsva_mira_107" spec="bdmmprime.mapping.TypedTreeStatsLogger" includeRootEdge="true" typeLabel="type" typeSet="@typeSetBDMMPrime.t:rsva_mira_107">
+                <typedTree id="typeMappedTree.t:rsva_mira_107" spec="bdmmprime.mapping.TypeMappedTree" bdmmDistrib="@BDMMPrime.t:rsva_mira_107" mapOnInit="false" remapOnLog="true" startTypePriorProbs="@startTypePriorProbs.t:rsva_mira_107" typeLabel="type" typeTraitSet="@typeTraitSet.t:rsva_mira_107" untypedTree="@Tree.t:rsva_mira_107"/>
+            </log>
+            <log idref="ReSPEpi.t:rsva_mira_107"/>
+            <log idref="becomeUninfectiousRateSPEpi.t:rsva_mira_107"/>
+            <log idref="samplingProportionSPEpi.t:rsva_mira_107"/>
         </logger>
         <logger id="screenlog" spec="Logger" logEvery="6000">
             <log idref="posterior"/>
@@ -357,6 +390,15 @@ name="alignment">
         </logger>
         <logger id="treelog.t:rsva_mira_107" spec="Logger" fileName="$(filebase)-$(tree).trees" logEvery="6000" mode="tree">
             <log id="TreeWithMetaDataLogger.t:rsva_mira_107" spec="beast.base.evolution.TreeWithMetaDataLogger" tree="@Tree.t:rsva_mira_107"/>
+        </logger>
+        <logger id="typedTreeLogger.t:rsva_mira_107" spec="bdmmprime.util.OptionalLogger" enableLogger="true" fileName="$(filebase).$(tree).typed.trees" logEvery="6000" mode="tree">
+            <log idref="typeMappedTree.t:rsva_mira_107"/>
+        </logger>
+        <logger id="nodeTypedTreeLogger.t:rsva_mira_107" spec="bdmmprime.util.OptionalLogger" enableLogger="true" fileName="$(filebase).$(tree).typed.node.trees" logEvery="6000" mode="tree">
+            <log id="nodeTypedTree.t:rsva_mira_107" spec="bdmmprime.mapping.TypedNodeTreeLogger" typedTree="@typeMappedTree.t:rsva_mira_107"/>
+        </logger>
+        <logger id="trajLogger.t:rsva_mira_107" spec="bdmmprime.util.OptionalLogger" fileName="$(filebase).$(tree).traj" logEvery="6000">
+            <log id="typedTraj.t:rsva_mira_107" spec="bdmmprime.trajectories.SampledTrajectory" bdmmDistrib="@BDMMPrime.t:rsva_mira_107" startTypePriorProbs="@startTypePriorProbs.t:rsva_mira_107" typeMappedTree="@typeMappedTree.t:rsva_mira_107" useTauLeaping="true"/>
         </logger>
         <operatorschedule id="OperatorSchedule" spec="OperatorSchedule"/>
     </run>
