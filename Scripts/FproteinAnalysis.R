@@ -209,15 +209,19 @@ countingAntigensCorrectly |>
 	distinct() |> group_by(Subgroup, Site) |> count() |>
 	pivot_wider(id_cols = Subgroup, names_from = Site, values_from = `n`)
 
-countingAntigensCorrectly |> select(Subgroup, year, Site, PosVar) |>
+countingAntigensCorrectly |> mutate(Season = sapply(date, function(x){if_else(month(x) >= 9,
+			       paste(year(x),year(x) + 1, sep = "/"),
+			       paste(year(x) - 1,year(x), sep = "/")
+	)})) |>
+	select(Subgroup, Season, Site, PosVar) |>
 	filter(!is.na(Site)) |>
-	group_by(Subgroup, year, Site) |>
+	group_by(Subgroup, Season, Site) |>
 	count(PosVar, name = "Genomes", sort = T)  |>
 	mutate(PosVar = ifelse(Genomes >= 5, paste0(PosVar, "^"), ifelse(Genomes == 1, paste0(PosVar,"⌄"), PosVar))) |>
 	#filter(Genomes >= 5) |>
-	pivot_wider(id_cols = c(Subgroup, year), names_from = Site, values_from = PosVar, values_fn = ~ paste(unique(.x), collapse = ",")) |>
-	arrange(year) |> select(Subgroup, year, Ø, I, III, IV , V, Suptavumab, Nirsevimab, Palivizumab) |>
-	arrange(Subgroup, year) |>
+	pivot_wider(id_cols = c(Subgroup, Season), names_from = Site, values_from = PosVar, values_fn = ~ paste(unique(.x), collapse = ",")) |>
+	arrange(Season) |> select(Subgroup, Season, Ø, I, III, IV , V, Suptavumab, Nirsevimab, Palivizumab) |>
+	arrange(Subgroup, Season) |>
 	write.table("../Results/FProteinVariants.tab", sep = "\t", row.names = F, quote = F)
 
 countingAntigensCorrectly |> 
@@ -538,15 +542,20 @@ countingAntigensCorrectly |>
 	distinct() |> group_by(Subgroup, Site) |> count() |>
 	pivot_wider(id_cols = Subgroup, names_from = Site, values_from = `n`)
 
-countingAntigensCorrectly |> select(Subgroup, year, Site, PosVar) |>
+countingAntigensCorrectly |> 
+	mutate(Season = sapply(date, function(x){if_else(month(x) >= 9,
+		       paste(year(x),year(x) + 1, sep = "/"),
+		       paste(year(x) - 1,year(x), sep = "/")
+	)})) |>
+	select(Subgroup, Season, Site, PosVar) |>
 	filter(!is.na(Site)) |>
-	group_by(Subgroup, year, Site) |>
+	group_by(Subgroup, Season, Site) |>
 	count(PosVar, name = "Genomes", sort = T)  |>
 	mutate(PosVar = ifelse(Genomes >= 5, paste0(PosVar, "^"), ifelse(Genomes == 1, paste0(PosVar,"⌄"), PosVar))) |>
 	#filter(Genomes >= 5) |>
-	pivot_wider(id_cols = c(Subgroup, year), names_from = Site, values_from = PosVar, values_fn = ~ paste(unique(.x), collapse = ",")) |>
-	arrange(year) |> select(-Mucin) |>
-	arrange(Subgroup, year) |>
+	pivot_wider(id_cols = c(Subgroup, Season), names_from = Site, values_from = PosVar, values_fn = ~ paste(unique(.x), collapse = ",")) |>
+	arrange(Season) |> select(-Mucin) |>
+	arrange(Subgroup, Season) |>
 	write.table("../Results/GProteinVariants.tab", sep = "\t", row.names = F, quote = F)
 
 countingAntigensCorrectly |> 
