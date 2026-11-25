@@ -27,7 +27,6 @@ library(lubridate)
 library(scales)
 library(latex2exp)
 library(pbapply)
-#library(bdskytools) # Installed from GitHub. Requires devtools
 library(svglite)
 library(cowplot)
 
@@ -570,8 +569,8 @@ files <- list.files(path, pattern = ".*RSVA-BDMM.*.log", recursive = T, full.nam
 rsvaBDMM <- BeastLogAnalysis(files, "RSV-A_BDMM", diagPlotting = F, plotting = F, burnInPeriod = 6e6)
 
 medOrigin <- rsvaBDMM$Summarized$`RSV-A_BDMM` |> filter(grepl("origin", Variable)) |> pull(Median)
-endTimes  <- rsvaBDMM$Summarized$`RSV-A_BDMM` |> filter(grepl("Re.*endtime", Variable)) |> mutate(Variable = gsub("_endtime", "", Variable))
-steps  <- rsvaBDMM$Summarized$`RSV-A_BDMM` |> filter(grepl("Re.*\\d(?!_)", Variable, perl = T))
+endTimes <- rsvaBDMM$Summarized$`RSV-A_BDMM` |> filter(grepl("Re.*endtime", Variable)) |> mutate(Variable = gsub("_endtime", "", Variable))
+steps <- rsvaBDMM$Summarized$`RSV-A_BDMM` |> filter(grepl("Re.*\\d(?!_)", Variable, perl = T))
 rsvaReBDMM <- bdmmStepParsing(medOrigin, endTimes, steps, mrsds["RSV-A"]) |> mutate(Subgroup = "RSV-A") 
 
 #RSV-B
@@ -579,8 +578,8 @@ files <- list.files(path, pattern = ".*RSVB-BDMM.*.log.gz", recursive = T, full.
 rsvbBDMM <- BeastLogAnalysis(files, "RSV-B_BDMM", diagPlotting =F, plotting = F, burnInPeriod = 6e6)
 
 medOrigin <- rsvbBDMM$Summarized$`RSV-B_BDMM` |> filter(grepl("origin", Variable)) |> pull(Median)
-endTimes  <- rsvbBDMM$Summarized$`RSV-B_BDMM` |> filter(grepl("Re.*endtime", Variable)) |> mutate(Variable = gsub("_endtime", "", Variable))
-steps  <- rsvbBDMM$Summarized$`RSV-B_BDMM` |> filter(grepl("Re.*\\d(?!_)", Variable, perl = T))
+endTimes <- rsvbBDMM$Summarized$`RSV-B_BDMM` |> filter(grepl("Re.*endtime", Variable)) |> mutate(Variable = gsub("_endtime", "", Variable))
+steps <- rsvbBDMM$Summarized$`RSV-B_BDMM` |> filter(grepl("Re.*\\d(?!_)", Variable, perl = T))
 rsvbReBDMM <- bdmmStepParsing(medOrigin, endTimes, steps, mrsds["RSV-B"]) |> mutate(Subgroup = "RSV-B") 
 
 rsvaBDMM$Summarized[[1]] |> filter(grepl("origin|height", Variable)) |> 
@@ -654,51 +653,128 @@ ggarrange(bdmmPlot, trajPlotLog, wgsPlot,  common.legend = T, legend = "bottom",
 ggsave("Figures/Fig3_Inf.svg", width = 9, height = 6)
 
 
-##### Sensitivity Testing #####
+### Prior Sampling ###
+path <- "Beast/Results/Priors/"
 
-path <- "Beast/SensitivityTesting"
+files <- list.files(path, pattern = ".*RSVA-BDMM.*.log.gz", recursive = TRUE, full.names = TRUE)
+rsvaBDMMPrior <- BeastLogAnalysis(files, "RSV-A_BDMM", diagPlotting = FALSE, plotting = FALSE, burnInPeriod = 6e6)
+rsvaReBDMMPrior <- bdmmReParsing(rsvaBDMMPrior$Summarized$`RSV-A_BDMM`, mrsds["RSV-A"]) |> mutate(Subgroup = "RSV-A", Type = "Prior")
 
-# RSV-A - Informed
-files <- list.files(path, pattern = ".*RSVA-BDMM.*Testing.log.gz", recursive = T, full.names = T) 
-rsvaBDMMTesting <- BeastLogAnalysis(files, "RSV-A_Testing", diagPlotting = F, plotting = F, burnInPeriod = 6e6)
+# RSV-B
+files <- list.files(path, pattern = ".*RSVB-BDMM.*.log.gz", recursive = TRUE, full.names = TRUE)
+rsvbBDMMPrior <- BeastLogAnalysis(files, "RSV-B_BDMM", diagPlotting = FALSE, plotting = FALSE, burnInPeriod = 6e6)
+rsvbReBDMMPrior <- bdmmReParsing(rsvbBDMMPrior$Summarized$`RSV-B_BDMM`, mrsds["RSV-B"]) |> mutate(Subgroup = "RSV-B", Type = "Prior")
 
-## Calculating the Re values
-medOrigin <- rsvaBDMMTesting$Summarized[[1]] |> filter(grepl("origin", Variable)) |> pull(Median)
-endTimes  <- rsvaBDMMTesting$Summarized[[1]] |> filter(grepl("Re.*endtime", Variable)) |> mutate(Variable = gsub("_endtime", "", Variable))
-steps  <- rsvaBDMMTesting$Summarized[[1]] |> filter(grepl("Re.*\\d(?!_)", Variable, perl = T))
-rsvaReBDMMTesting <- bdmmStepParsing(medOrigin, endTimes, steps, mrsds["RSV-A"]) |> mutate(Subgroup = "RSV-A", Type = "Informed") 
+finalStep <- rsvaReBDMM |>
+	bind_rows(rsvbReBDMM) |>
+	mutate(Type = "Posterior") |>
+	bind_rows(rsvaReBDMMPrior) |>
+	bind_rows(rsvbReBDMMPrior) |>
+	group_by(Type, Subgroup) |>
+	filter(Date == max(Date))
 
-# RSV-A - Informed
-files <- list.files(path, pattern = ".*RSVB-BDMM.*Testing.log.gz", recursive = T, full.names = T) 
-rsvbBDMMTesting <- BeastLogAnalysis(files, "RSV-B_Testing", diagPlotting = F, plotting = F, burnInPeriod = 6e6)
+typeLevels <- c("Prior", "Marginal Prior", "Posterior")
 
-## Calculating the Re values
-medOrigin <- rsvbBDMMTesting$Summarized[[1]] |> filter(grepl("origin", Variable)) |> pull(Median)
-endTimes  <- rsvbBDMMTesting$Summarized[[1]] |> filter(grepl("Re.*endtime", Variable)) |> mutate(Variable = gsub("_endtime", "", Variable))
-steps  <- rsvbBDMMTesting$Summarized[[1]] |> filter(grepl("Re.*\\d(?!_)", Variable, perl = T))
-rsvbReBDMMTesting <- bdmmStepParsing(medOrigin, endTimes, steps, mrsds["RSV-B"]) |> mutate(Subgroup = "RSV-B", Type = "Informed") 
+allResults <- rsvaBDMM$LogFiles$`RSV-A_BDMM` |>
+	mutate(Subgroup = "RSV-A") |>
+	bind_rows(rsvbBDMM$LogFiles$`RSV-B_BDMM` |>
+		mutate(Subgroup = "RSV-B")) |>
+	pivot_longer(-Subgroup, names_to = "Variable") |>
+	mutate(Type = "Posterior") |>
+	bind_rows(rsvaBDMMPrior$LogFiles$`RSV-A_BDMM` |>
+		mutate(Subgroup = "RSV-A") |>
+		bind_rows(rsvbBDMMPrior$LogFiles$`RSV-B_BDMM` |>
+			mutate(Subgroup = "RSV-B")) |>
+		pivot_longer(-Subgroup, names_to = "Variable") |>
+		mutate(Type = "Marginal Prior")) 
 
-# Now to plot the results
-plotDF <- bind_rows(list(rsvaReBDMMRegular, rsvaReBDMMTesting, rsvbReBDMMRegular, rsvbReBDMMTesting)) 
+# Calculating the prior distribution for the Re values based on the lognormal distribution parameters
+meanLog = -0.78125
+sdLog = 1.25
 
-finalStep <- plotDF |> group_by(Subgroup, Type) |> filter(Date == max(Date))
+priorDistribution <- expand_grid(
+	value = qlnorm(runif(27003, min = 0, max = plnorm(5, meanLog, sdlog = sdLog)), meanLog, sdLog),
+	Type = "Prior",
+	Subgroup = c("RSV-A", "RSV-B"),
+	Variable = unique(allResults$Variable[grepl("ReSP", allResults$Variable)])
+) 
 
-plotDF |> ggplot(aes(x = Start, xend = End, xmin = Start, xmax = End, y = Median, ymin = HPDLo, ymax = HPDHi, colour = Subgroup, fill = Subgroup)) +
+# Getting ready to change the y axis
+variableEndtimes <- bind_rows(rsvaReBDMM, rsvbReBDMM) |>
+	transmute(Subgroup, Variable, Starttime = as.Date(format(Start, "%Y-%m-%d"))) |>
+	mutate(PeriodLabel = round_date(Starttime, unit = "month") |> format("%Y %b"))
+
+periodLevels <- variableEndtimes |>
+	mutate(Starttime = as.Date(Starttime)) |>
+	arrange(Starttime) |>
+	pull(PeriodLabel) |>
+	unique()
+periodLevels[grepl("^200", periodLevels)] <- "BDMM Origin"
+periodLevels <- unique(periodLevels)
+
+# Adding to our distribution data
+allResults <- allResults |>
+	bind_rows(priorDistribution) |>
+	filter(!grepl("_endtime|freq|become|gamma|like|posterior|prior|tree|rate", Variable, perl = TRUE, ignore.case = TRUE)) |>
+	filter(grepl("ReSP", Variable)) |>
+	left_join(variableEndtimes, by = c("Subgroup", "Variable")) |>
+	select(-Starttime) |>
+	mutate(
+		PeriodLabel = replace(PeriodLabel, grepl("^200", PeriodLabel), "BDMM Origin"),
+		PeriodLabel = factor(PeriodLabel, levels = periodLevels),
+		Type = factor(Type, levels = typeLevels)
+	)
+
+priorSummary <- priorDistribution |>
+	group_by(Type, Subgroup, Variable) |>
+	summarise(
+		Median = median(value),
+		HPDLo = HPDinterval(mcmc(value), prob = 0.95)[1, "lower"],
+		HPDHi = HPDinterval(mcmc(value), prob = 0.95)[1, "upper"],
+		.groups = "drop"
+	)
+
+# Summarizing the results for plotting
+summarizedResults <- rsvaBDMM$Summarized$`RSV-A_BDMM` |>
+	mutate(Subgroup = "RSV-A") |>
+	bind_rows(rsvbBDMM$Summarized$`RSV-B_BDMM` |>
+		mutate(Subgroup = "RSV-B")) |>
+	mutate(Type = "Posterior") |>
+	bind_rows(rsvaBDMMPrior$Summarized$`RSV-A_BDMM` |>
+		mutate(Subgroup = "RSV-A") |>
+		bind_rows(rsvbBDMMPrior$Summarized$`RSV-B_BDMM` |>
+			mutate(Subgroup = "RSV-B")) |>
+		mutate(Type = "Marginal Prior")) |>
+	bind_rows(priorSummary) |>
+	filter(grepl("ReSP", Variable)) |>
+	filter(!grepl("_endtime|freq|become|gamma|like|posterior|prior|tree|rate", Variable, perl = TRUE, ignore.case = TRUE)) |>
+	left_join(variableEndtimes, by = c("Subgroup", "Variable")) |>
+	mutate(
+		PeriodLabel = replace(PeriodLabel, grepl("^200", PeriodLabel), "BDMM Origin"),
+		PeriodLabel = factor(PeriodLabel, levels = periodLevels),
+		Type = factor(Type, levels = typeLevels)
+	) |>
+	select(-Starttime) 
+
+
+allResults |>
+	ggplot(aes(x = value, y = PeriodLabel, fill = Type)) +
+	facet_wrap("Subgroup") +
+	scale_fill_manual(values = c("Prior" = "grey30", "Marginal Prior" = "black", "Posterior" = "red")) +
+	scale_colour_manual(values = c("Prior" = "grey30", "Marginal Prior" = "black", "Posterior" = "red")) +
 	theme_classic() +
-	scale_x_date(breaks = breaks_pretty(n = 10), limits = c(as.Date("2003-01-01"), as.Date("2023-06-01"))) +
-	scale_y_continuous(breaks = extended_breaks(n = 10)) +
-	scale_fill_manual(values = colourSubtype) +
-	scale_colour_manual(values = colourSubtypeLine) +
-	geom_rect(inherit.aes = F, data = seasons, aes(xmin = Start, xmax = End, ymin = -Inf, ymax = Inf), colour = NA, fill = "grey80", alpha = 0.5) +
-	geom_hline(yintercept = 1, lty =2) +
-	#geom_rect(data = treeHeight, inherit.aes = F, aes(fill = Subgroup, colour= Subgroup, xmin = HPDHi, xmax = HPDLo, ymin = -Inf, ymax = Inf), lty = 2, show.legend = F, alpha = 0.25) +
-	facet_grid(Type ~ Subgroup) +
-	#geom_smooth(se = F, alpha = 0.25, lty = 2) +
-	geom_rect(colour = NA, alpha = 0.25) +
-	geom_step() +
-	geom_segment(data = finalStep) +
-	ylab(TeX("$R_t$")) +
-	xlab("Date") +
-	theme(legend.position = "bottom", legend.title.position = "top", axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1))
-
-ggsave("Figures/RtSensitivity.svg", width = 6, height = 4)
+	geom_vline(xintercept = 1, lty = 2, colour = "black") +
+	geom_density_ridges(alpha = 0.5, colour = NA) +
+	geom_errorbar(summarizedResults,
+		inherit.aes = FALSE,
+		mapping = aes(colour = Type, xmin = HPDLo, xmax = HPDHi, y = PeriodLabel), height = 0.25
+	) +
+	geom_point(summarizedResults,
+		inherit.aes = FALSE,
+		mapping = aes(colour = Type, x = Median, y = PeriodLabel)
+	) +
+	coord_cartesian(xlim = c(0, 3)) +
+	xlab(label = TeX("$R_t$")) +
+	ylab(label = "Period Start Date") +
+	theme(legend.position = "bottom", legend.title.position = "top")
+ggsave("Figures/PriorPosteriorDist.svg", width = 9, height = 6)
